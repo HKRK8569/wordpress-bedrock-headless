@@ -25,6 +25,8 @@ RUN COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --no-interaction --no-p
     && composer check-platform-reqs --no-dev \
     && install -d -o www-data -g www-data web/app/uploads
 
+COPY scripts/ ./scripts/
+
 RUN <<'SHELL'
 set -eu
 a2enmod rewrite

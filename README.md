@@ -29,3 +29,11 @@ pnpm dev
 
 [Astro の開発ページ](http://localhost:4321/) を開きます。
 
+### seeder実行
+
+```bash
+cd apps
+docker compose up -d --build wordpress
+docker compose exec -u www-data wordpress php scripts/seed-posts.php
+```
+
