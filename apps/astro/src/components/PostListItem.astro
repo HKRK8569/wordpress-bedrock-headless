@@ -1,0 +1,39 @@
+---
+import { Image as ImageIcon } from 'lucide-react';
+import { plainHtml, type PostSummary } from '../lib/posts';
+import PostDate from './PostDate.astro';
+import PostTerms from './PostTerms.astro';
+
+interface Props {
+  post: PostSummary;
+}
+
+const { id, date, title, excerpt, categories, tags, image, imageAlt } = Astro.props.post;
+const titleId = `post-title-${id}`;
+const titleHtml = plainHtml(title.rendered) || '無題';
+const excerptHtml = plainHtml(excerpt.rendered);
+---
+
+<li>
+  <a
+    href={`/posts/${id}`}
+    aria-labelledby={titleId}
+    class="group flex h-full flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white transition-colors hover:border-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-600"
+  >
+    <div class="aspect-video overflow-hidden border-b border-neutral-200 bg-neutral-100">
+      {image ? (
+        <img src={image} alt={imageAlt} width="640" height="360" loading="lazy" decoding="async" class="h-full w-full object-cover" />
+      ) : (
+        <div class="grid h-full place-items-center text-neutral-400" aria-hidden="true">
+          <ImageIcon size={32} strokeWidth={1.5} />
+        </div>
+      )}
+    </div>
+    <div class="min-w-0 p-4">
+      <h2 id={titleId} class="mb-1 text-lg font-semibold tracking-tight wrap-anywhere group-hover:underline group-hover:underline-offset-4" set:html={titleHtml} />
+      <PostDate date={date} />
+      {excerptHtml && <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-neutral-700 wrap-break-word" set:html={excerptHtml} />}
+      <PostTerms categories={categories} tags={tags} />
+    </div>
+  </a>
+</li>

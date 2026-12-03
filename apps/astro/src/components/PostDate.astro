@@ -1,0 +1,11 @@
+---
+interface Props {
+  date: string | null;
+}
+
+const { date } = Astro.props;
+const day = date?.slice(0, 10);
+const format = new Intl.DateTimeFormat('ja-JP', { dateStyle: 'long', timeZone: 'UTC' });
+---
+
+{day && <time datetime={day} class="text-sm text-neutral-600">{format.format(new Date(day))}</time>}

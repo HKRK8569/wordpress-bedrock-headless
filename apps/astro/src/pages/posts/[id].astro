@@ -1,0 +1,41 @@
+---
+import PostDate from '../../components/PostDate.astro';
+import PostTerms from '../../components/PostTerms.astro';
+import BlogLayout from '../../layouts/BlogLayout.astro';
+import { getPost, plainHtml, postBodyHtml } from '../../lib/posts';
+import { positiveIntegerSchema } from '../../lib/wordpress';
+import '../../styles/typeset.css';
+
+export const prerender = false;
+
+const id = positiveIntegerSchema.safeParse(Astro.params.id).data;
+const result = id === undefined ? { status: 404 } as const : await getPost(id);
+Astro.response.status = result.status;
+
+const post = result.status === 200 ? result.post : undefined;
+const titleHtml = post ? plainHtml(post.title.rendered) || '無題' : undefined;
+---
+
+<BlogLayout titleHtml={titleHtml}>
+  <a href="/" class="mb-8 inline-block text-sm text-neutral-600 underline underline-offset-4 hover:text-neutral-950">記事一覧へ</a>
+
+  {result.status === 404 && <h1 class="text-3xl font-bold tracking-tight">記事が見つかりませんでした。</h1>}
+  {result.status === 502 && <h1 class="text-3xl font-bold tracking-tight">記事を読み込めませんでした。</h1>}
+  {post && (
+    <article>
+      <header class="mb-8 border-b border-neutral-200 pb-8">
+        <PostDate date={post.date} />
+        <h1 class="mt-2 text-3xl font-bold tracking-tight wrap-break-word sm:text-4xl" set:html={titleHtml} />
+        <PostTerms categories={post.categories} tags={post.tags} />
+      </header>
+      {post.image && (
+        <img src={post.image} alt={post.imageAlt} decoding="async" class="mb-8 h-auto w-full rounded-lg" />
+      )}
+      {post.content.protected ? (
+        <p>この記事はパスワードで保護されています。</p>
+      ) : (
+        <div class="typeset" set:html={postBodyHtml(post.content.rendered)} />
+      )}
+    </article>
+  )}
+</BlogLayout>

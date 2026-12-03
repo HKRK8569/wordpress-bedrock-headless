@@ -1,0 +1,31 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  titleHtml?: string;
+  wide?: boolean;
+}
+
+const { titleHtml, wide = false } = Astro.props;
+const contentWidth = wide ? 'max-w-6xl' : 'max-w-3xl';
+const siteName = 'WordPress Headless';
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title set:html={titleHtml ? `${titleHtml} | ${siteName}` : siteName} />
+  </head>
+  <body class="min-h-screen bg-white text-neutral-950 antialiased">
+    <header class="border-b border-neutral-200">
+      <div class:list={['mx-auto px-5 py-5 sm:px-8', contentWidth]}>
+        <a href="/" class="text-sm font-semibold tracking-tight hover:underline">{siteName}</a>
+      </div>
+    </header>
+    <main class:list={['mx-auto px-5 py-12 sm:px-8 sm:py-16', contentWidth]}>
+      <slot />
+    </main>
+  </body>
+</html>
