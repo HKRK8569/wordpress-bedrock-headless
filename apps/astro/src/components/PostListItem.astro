@@ -1,11 +1,11 @@
 ---
 import { Image as ImageIcon } from 'lucide-react';
-import { plainHtml, type PostSummary } from '../lib/posts';
+import { plainHtml, type Post } from '../lib/posts';
 import PostDate from './PostDate.astro';
 import PostTerms from './PostTerms.astro';
 
 interface Props {
-  post: PostSummary;
+  post: Post;
 }
 
 const { id, date, title, excerpt, categories, tags, image, imageAlt } = Astro.props.post;
@@ -16,7 +16,7 @@ const excerptHtml = plainHtml(excerpt.rendered);
 
 <li>
   <a
-    href={`/posts/${id}`}
+    href={`/posts/${id}/`}
     aria-labelledby={titleId}
     class="group flex h-full flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white transition-colors hover:border-neutral-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-600"
   >

@@ -1,6 +1,6 @@
 import sanitizeHtml from 'sanitize-html';
 import { z } from 'zod';
-import { fetchWordPressPosts, wordPressPostSchema } from './wordpress';
+import { fetchWordPressPosts, positiveIntegerSchema, wordPressPostSchema, wordPressPostsSchema } from './wordpress';
 
 const termSchema = z.object({
   id: z.int().positive(),
@@ -18,24 +18,14 @@ const embeddedSchema = z.object({
   'wp:featuredmedia': z.array(z.unknown()).catch([]),
 });
 
-const postMetadataSchema = z.object({
+export const postSchema = z.object({
+  id: positiveIntegerSchema,
   date: wordPressPostSchema.shape.date,
   title: wordPressPostSchema.shape.title,
-  _embedded: embeddedSchema.optional().catch(undefined),
-});
-
-const postSummarySchema = postMetadataSchema.extend({
-  id: wordPressPostSchema.shape.id,
   excerpt: wordPressPostSchema.shape.excerpt,
-}).transform(withPostMetadata);
-
-const postDetailSchema = postMetadataSchema.extend({
   content: wordPressPostSchema.shape.content,
-}).transform(withPostMetadata);
-
-export type PostSummary = z.infer<typeof postSummarySchema>;
-
-function withPostMetadata<T extends z.infer<typeof postMetadataSchema>>({ _embedded, ...post }: T) {
+  _embedded: embeddedSchema.optional().catch(undefined),
+}).transform(({ _embedded, ...post }) => {
   const categories: { id: number; name: string }[] = [];
   const tags: typeof categories = [];
 
@@ -56,54 +46,54 @@ function withPostMetadata<T extends z.infer<typeof postMetadataSchema>>({ _embed
     image: image?.source_url ?? null,
     imageAlt: image?.alt_text ?? '',
   };
-}
+});
 
-function postQuery(fields: string) {
-  return new URLSearchParams({
-    _fields: `${fields},_links,_embedded`,
+export type Post = z.infer<typeof postSchema>;
+
+export async function getPublishedPosts() {
+  const query = new URLSearchParams({
+    status: 'publish',
+    orderby: 'id',
+    order: 'asc',
+    per_page: '100',
+    _fields: 'id,date,title,excerpt,content,_links,_embedded',
     _embed: 'wp:term,wp:featuredmedia',
   });
-}
+  const posts = new Map<string, z.input<typeof postSchema>>();
+  let totalPages = 1;
+  let totalPosts = 0;
 
-export async function getPosts(page: number) {
-  try {
-    const query = postQuery('id,date,title,excerpt');
+  for (let page = 1; page <= totalPages; page++) {
     query.set('page', String(page));
     const response = await fetchWordPressPosts(undefined, query);
-    if (response.status === 400 && page > 1) {
-      return { status: 404 } as const;
-    }
     if (!response.ok) {
-      return { status: 502 } as const;
+      throw new Error(`WordPress returned HTTP ${response.status} while fetching posts page ${page}`);
     }
 
-    const posts = postSummarySchema.array().parse(await response.json());
-    const totalPages = Number(response.headers.get('X-WP-TotalPages') ?? 1);
-    if (page > 1 && page > totalPages) {
-      return { status: 404 } as const;
+    const pageCount = Number(response.headers.get('X-WP-TotalPages') || NaN);
+    const postCount = Number(response.headers.get('X-WP-Total') || NaN);
+    if (!Number.isSafeInteger(pageCount) || pageCount < 0 || !Number.isSafeInteger(postCount) || postCount < 0) {
+      throw new Error(`Invalid pagination headers on WordPress posts page ${page}`);
     }
-    return { status: 200, posts, totalPages } as const;
-  } catch {
-    return { status: 502 } as const;
+    if (page > 1 && (pageCount !== totalPages || postCount !== totalPosts)) {
+      throw new Error('WordPress post count changed during the build');
+    }
+    totalPages = pageCount;
+    totalPosts = postCount;
+
+    for (const post of wordPressPostsSchema.parse(await response.json())) {
+      const id = String(post.id);
+      if (posts.has(id)) {
+        throw new Error(`WordPress returned duplicate post ID ${id} during the build`);
+      }
+      posts.set(id, { ...post, id });
+    }
   }
-}
 
-export async function getPost(id: number) {
-  try {
-    const query = postQuery('date,title,content');
-    const response = await fetchWordPressPosts(id, query);
-    if ([401, 403, 404].includes(response.status)) {
-      return { status: 404 } as const;
-    }
-    if (!response.ok) {
-      return { status: 502 } as const;
-    }
-
-    const post = postDetailSchema.parse(await response.json());
-    return { status: 200, post } as const;
-  } catch {
-    return { status: 502 } as const;
+  if (posts.size !== totalPosts) {
+    throw new Error(`Expected ${totalPosts} published WordPress posts, received ${posts.size}`);
   }
+  return [...posts.values()];
 }
 
 export function plainHtml(html: string) {

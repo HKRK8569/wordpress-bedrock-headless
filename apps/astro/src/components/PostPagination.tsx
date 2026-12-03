@@ -15,7 +15,7 @@ interface Props {
 }
 
 function pageHref(page: number) {
-  return page === 1 ? '/' : `/?page=${page}`;
+  return page === 1 ? '/' : `/page/${page}/`;
 }
 
 export default function PostPagination({ page, totalPages }: Props) {

@@ -1,0 +1,37 @@
+---
+import type { InferGetStaticPropsType } from 'astro';
+import { getCollection } from 'astro:content';
+import PostListItem from '../components/PostListItem.astro';
+import PostPagination from '../components/PostPagination';
+import BlogLayout from '../layouts/BlogLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('posts')).map(({ data }) => data);
+  posts.sort((first, second) =>
+    (second.date ?? '').localeCompare(first.date ?? '') || second.id - first.id);
+
+  const pageSize = 10;
+  const totalPages = Math.max(1, Math.ceil(posts.length / pageSize));
+  return Array.from({ length: totalPages }, (_, index) => {
+    const page = index + 1;
+    return {
+      params: { page: page === 1 ? undefined : `page/${page}` },
+      props: { page, totalPages, posts: posts.slice(index * pageSize, page * pageSize) },
+    };
+  });
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { page, totalPages, posts } = Astro.props;
+---
+
+<BlogLayout wide>
+  <h1 class="mb-8 text-3xl font-bold tracking-tight">記事一覧</h1>
+
+  {posts.length === 0 ? <p>公開されている記事はありません。</p> : (
+    <ul role="list" class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {posts.map((post) => <PostListItem post={post} />)}
+    </ul>
+  )}
+  {totalPages > 1 && <PostPagination page={page} totalPages={totalPages} />}
+</BlogLayout>
