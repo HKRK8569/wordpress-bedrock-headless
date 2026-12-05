@@ -1,159 +1,215 @@
-<mxfile host="65bd71144e">
+<mxfile host="app.diagrams.net">
     <diagram id="architecture" name="AWS 構成図">
-        <mxGraphModel dx="1521" dy="553" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="980" background="#ffffff" math="0" shadow="0">
+        <mxGraphModel grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1240" pageHeight="1270" background="#ffffff" math="0" shadow="0">
             <root>
-                <mxCell id="0"/>
-                <mxCell id="1" parent="0"/>
-                <mxCell id="cloud" parent="1" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=14;fontStyle=0;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_aws_cloud_alt;strokeColor=#232F3E;fillColor=none;verticalAlign=top;align=left;spacingLeft=36;spacingTop=5;fontColor=#232F3E;dashed=0;" value="AWS Cloud" vertex="1">
-                    <mxGeometry height="755" width="1330" x="235" y="80" as="geometry"/>
+                <mxCell id="0" />
+                <mxCell id="1" parent="0" />
+                <mxCell id="cloud" value="AWS Cloud" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=14;fontStyle=0;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_aws_cloud_alt;strokeColor=#232F3E;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#232F3E;dashed=0;container=1;collapsible=0;spacingTop=3;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="145" width="1160" height="1080" as="geometry" />
                 </mxCell>
-                <mxCell id="vpc" parent="1" style="sketch=0;outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=14;fontStyle=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_vpc;strokeColor=#879196;fillColor=none;verticalAlign=top;align=left;spacingLeft=36;spacingTop=5;fontColor=#879196;dashed=0;" value="VPC　" vertex="1">
-                    <mxGeometry height="420" width="963" x="578" y="390" as="geometry"/>
+                <mxCell id="vpc" value="VPC　10.0.0.0/20" style="sketch=0;outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=14;fontStyle=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_vpc;strokeColor=#879196;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#879196;dashed=0;container=1;collapsible=0;spacingTop=3;" parent="cloud" vertex="1">
+                    <mxGeometry x="40" y="260" width="1080" height="560" as="geometry" />
                 </mxCell>
-                <mxCell id="pub" parent="1" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=14;fontStyle=0;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_security_group;grStroke=0;strokeColor=#7AA116;fillColor=#F2F6E8;verticalAlign=top;align=left;spacingLeft=36;spacingTop=5;fontColor=#248814;dashed=0;" value="Public subnets" vertex="1">
-                    <mxGeometry height="345" width="281" x="597" y="439" as="geometry"/>
+                <mxCell id="az-a" value="Availability Zone 1" style="sketch=0;outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=14;fontStyle=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_availability_zone;strokeColor=#545B64;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#545B64;dashed=1;container=1;collapsible=0;spacingTop=3;" parent="vpc" vertex="1">
+                    <mxGeometry x="25" y="60" width="420" height="465" as="geometry" />
                 </mxCell>
-                <mxCell id="app" parent="1" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=14;fontStyle=0;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_security_group;grStroke=0;strokeColor=#00A4A6;fillColor=#E6F6F7;verticalAlign=top;align=left;spacingLeft=36;spacingTop=5;fontColor=#147EBA;dashed=0;" value="Private subnets　／　アプリ" vertex="1">
-                    <mxGeometry height="345" width="316" x="900" y="439" as="geometry"/>
+                <mxCell id="public-a" value="Public subnet" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=14;fontStyle=0;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_security_group;grStroke=0;strokeColor=#7AA116;fillColor=#F2F6E8;verticalAlign=top;align=left;spacingLeft=30;fontColor=#248814;dashed=0;container=1;collapsible=0;spacingTop=3;" parent="az-a" vertex="1">
+                    <mxGeometry x="20" y="45" width="380" height="140" as="geometry" />
                 </mxCell>
-                <mxCell id="db" parent="1" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=14;fontStyle=0;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_security_group;grStroke=0;strokeColor=#00A4A6;fillColor=#E6F6F7;verticalAlign=top;align=left;spacingLeft=36;spacingTop=5;fontColor=#147EBA;dashed=0;" value="Private subnets　／　DB" vertex="1">
-                    <mxGeometry height="345" width="281" x="1238" y="439" as="geometry"/>
+                <mxCell id="app-a" value="Private subnet (app)" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=14;fontStyle=0;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_security_group;grStroke=0;strokeColor=#00A4A6;fillColor=#E6F6F7;verticalAlign=top;align=left;spacingLeft=30;fontColor=#147EBA;dashed=0;container=1;collapsible=0;spacingTop=3;" parent="az-a" vertex="1">
+                    <mxGeometry x="230" y="215" width="170" height="220" as="geometry" />
                 </mxCell>
-                <mxCell id="s3" parent="1" style="html=1;fontFamily=Helvetica;whiteSpace=wrap;rounded=1;arcSize=9;align=left;verticalAlign=middle;spacing=5;strokeWidth=2;strokeColor=#576A79;fillColor=#F6F8FA;fontColor=#182E43;spacingLeft=57;" value="&lt;b&gt;&lt;font style=&quot;font-size:18px&quot;&gt;Amazon S3&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;記事画像の非公開バケット&lt;/font&gt;" vertex="1">
-                    <mxGeometry height="68" width="253" x="278" y="145" as="geometry"/>
+                <mxCell id="db-a" value="Private subnet (db)" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=14;fontStyle=0;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_security_group;grStroke=0;strokeColor=#00A4A6;fillColor=#E6F6F7;verticalAlign=top;align=left;spacingLeft=30;fontColor=#147EBA;dashed=0;container=1;collapsible=0;spacingTop=3;" parent="az-a" vertex="1">
+                    <mxGeometry x="20" y="215" width="190" height="220" as="geometry" />
                 </mxCell>
-                <mxCell id="s3-s3-icon" parent="s3" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;fillColor=#578318;strokeColor=#ffffff;aspect=fixed;gradientColor=none;connectable=0;" value="" vertex="1">
-                    <mxGeometry height="42" width="42" x="10" y="13" as="geometry"/>
+                <mxCell id="az-b" value="Availability Zone 2" style="sketch=0;outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=14;fontStyle=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_availability_zone;strokeColor=#545B64;fillColor=none;verticalAlign=top;align=left;spacingLeft=30;fontColor=#545B64;dashed=1;container=1;collapsible=0;spacingTop=3;" parent="vpc" vertex="1">
+                    <mxGeometry x="635" y="60" width="420" height="465" as="geometry" />
                 </mxCell>
-                <mxCell id="reader" parent="1" style="html=1;fontFamily=Helvetica;whiteSpace=wrap;rounded=1;arcSize=9;align=left;verticalAlign=middle;spacing=5;strokeWidth=2;strokeColor=#215E9C;fillColor=#EEF5FD;fontColor=#182E43;spacingLeft=42;" value="&lt;b&gt;&lt;font style=&quot;font-size:19px&quot;&gt;閲覧者&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;www.example.com&lt;/font&gt;" vertex="1">
-                    <mxGeometry height="84" width="178" x="28" y="272" as="geometry"/>
+                <mxCell id="public-b" value="Public subnet" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=14;fontStyle=0;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_security_group;grStroke=0;strokeColor=#7AA116;fillColor=#F2F6E8;verticalAlign=top;align=left;spacingLeft=30;fontColor=#248814;dashed=0;container=1;collapsible=0;spacingTop=3;" parent="az-b" vertex="1">
+                    <mxGeometry x="20" y="45" width="380" height="140" as="geometry" />
                 </mxCell>
-                <mxCell id="reader-users-icon" parent="reader" style="shape=mxgraph.aws4.users;fillColor=#34475A;strokeColor=none;aspect=fixed;gradientColor=none;connectable=0;" value="" vertex="1">
-                    <mxGeometry height="28" width="28" x="8" y="28" as="geometry"/>
+                <mxCell id="app-b" value="Private subnet (app)" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=14;fontStyle=0;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_security_group;grStroke=0;strokeColor=#00A4A6;fillColor=#E6F6F7;verticalAlign=top;align=left;spacingLeft=30;fontColor=#147EBA;dashed=0;container=1;collapsible=0;spacingTop=3;" parent="az-b" vertex="1">
+                    <mxGeometry x="20" y="215" width="170" height="220" as="geometry" />
                 </mxCell>
-                <mxCell id="public-cf" parent="1" style="html=1;fontFamily=Helvetica;whiteSpace=wrap;rounded=1;arcSize=9;align=left;verticalAlign=middle;spacing=5;strokeWidth=2;strokeColor=#215E9C;fillColor=#EEF5FD;fontColor=#182E43;spacingLeft=57;" value="&lt;b&gt;&lt;font style=&quot;font-size:19px&quot;&gt;CloudFront&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;公開サイト用・静的配信&lt;br&gt;Functions で index.html 補完&lt;/font&gt;" vertex="1">
-                    <mxGeometry height="94" width="253" x="278" y="267" as="geometry"/>
+                <mxCell id="db-b" value="Private subnet (db)" style="points=[[0,0],[0.25,0],[0.5,0],[0.75,0],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1],[0.75,1],[0.5,1],[0.25,1],[0,1],[0,0.75],[0,0.5],[0,0.25]];outlineConnect=0;gradientColor=none;html=1;whiteSpace=wrap;fontSize=14;fontStyle=0;container=1;pointerEvents=0;collapsible=0;recursiveResize=0;shape=mxgraph.aws4.group;grIcon=mxgraph.aws4.group_security_group;grStroke=0;strokeColor=#00A4A6;fillColor=#E6F6F7;verticalAlign=top;align=left;spacingLeft=30;fontColor=#147EBA;dashed=0;container=1;collapsible=0;spacingTop=3;" parent="az-b" vertex="1">
+                    <mxGeometry x="210" y="215" width="190" height="220" as="geometry" />
                 </mxCell>
-                <mxCell id="public-cf-cloudfront-icon" parent="public-cf" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudfront;fillColor=#7242B8;strokeColor=#ffffff;aspect=fixed;gradientColor=none;connectable=0;" value="" vertex="1">
-                    <mxGeometry height="42" width="42" x="10" y="26" as="geometry"/>
+                <mxCell id="reader" value="閲覧者" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#232F3D;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.users;labelPosition=right;align=left;verticalLabelPosition=middle;verticalAlign=middle;whiteSpace=nowrap;fontSize=13;spacing=3;" parent="1" vertex="1">
+                    <mxGeometry x="318" y="30" width="44" height="44" as="geometry" />
                 </mxCell>
-                <mxCell id="site-s3" parent="1" style="html=1;fontFamily=Helvetica;whiteSpace=wrap;rounded=1;arcSize=9;align=left;verticalAlign=middle;spacing=5;strokeWidth=2;strokeColor=#215E9C;fillColor=#EEF5FD;fontColor=#182E43;spacingLeft=57;" value="&lt;b&gt;&lt;font style=&quot;font-size:18px&quot;&gt;Amazon S3&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;サイト用の非公開バケット&lt;br&gt;Astro の HTML・CSS・JS&lt;/font&gt;" vertex="1">
-                    <mxGeometry height="94" width="238" x="619" y="267" as="geometry"/>
+                <mxCell id="admin" value="編集者" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#232F3D;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.users;labelPosition=right;align=left;verticalLabelPosition=middle;verticalAlign=middle;whiteSpace=nowrap;fontSize=13;spacing=3;" parent="1" vertex="1">
+                    <mxGeometry x="818" y="30" width="44" height="44" as="geometry" />
                 </mxCell>
-                <mxCell id="site-s3-icon" parent="site-s3" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.s3;fillColor=#578318;strokeColor=#ffffff;aspect=fixed;gradientColor=none;connectable=0;" value="" vertex="1">
-                    <mxGeometry height="42" width="42" x="10" y="26" as="geometry"/>
+                <mxCell id="public-cf" value="Amazon CloudFront&lt;br&gt;公開サイト" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;fillColor=#232F3E;dashed=0;verticalLabelPosition=middle;verticalAlign=bottom;align=center;html=1;whiteSpace=wrap;fontSize=10;fontStyle=1;spacing=3;shape=mxgraph.aws4.productIcon;prIcon=mxgraph.aws4.cloudfront;verticalLabelPosition=bottom;verticalAlign=top;whiteSpace=nowrap;fontSize=13;spacing=3;" parent="cloud" vertex="1">
+                    <mxGeometry x="272" y="60" width="56" height="56" as="geometry" />
                 </mxCell>
-                <mxCell id="build" parent="1" style="html=1;fontFamily=Helvetica;whiteSpace=wrap;rounded=1;arcSize=9;align=left;verticalAlign=middle;spacing=5;strokeWidth=2;strokeColor=#167367;fillColor=#FFFFFF;fontColor=#182E43;spacingLeft=57;" value="&lt;b&gt;&lt;font style=&quot;font-size:18px&quot;&gt;CodeBuild ／ Astro SSG&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;ビルド時に WordPress API を取得&lt;br&gt;S3 同期後にキャッシュ無効化&lt;/font&gt;" vertex="1">
-                    <mxGeometry height="94" width="272" x="922" y="472" as="geometry"/>
+                <mxCell id="site-s3" value="Amazon S3&lt;br&gt;Astro の静的サイト" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;fillColor=#232F3E;dashed=0;verticalLabelPosition=middle;verticalAlign=bottom;align=center;html=1;whiteSpace=wrap;fontSize=10;fontStyle=1;spacing=3;shape=mxgraph.aws4.productIcon;prIcon=mxgraph.aws4.s3;verticalLabelPosition=bottom;verticalAlign=top;whiteSpace=nowrap;fontSize=13;spacing=3;" parent="cloud" vertex="1">
+                    <mxGeometry x="57" y="60" width="56" height="56" as="geometry" />
                 </mxCell>
-                <mxCell id="build-codebuild-icon" parent="build" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.codebuild;fillColor=#C925D1;strokeColor=#ffffff;aspect=fixed;gradientColor=none;connectable=0;" value="" vertex="1">
-                    <mxGeometry height="42" width="42" x="10" y="26" as="geometry"/>
+                <mxCell id="s3" value="Amazon S3&lt;br&gt;記事画像" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;fillColor=#232F3E;dashed=0;verticalLabelPosition=middle;verticalAlign=bottom;align=center;html=1;whiteSpace=wrap;fontSize=10;fontStyle=1;spacing=3;shape=mxgraph.aws4.productIcon;prIcon=mxgraph.aws4.s3;verticalLabelPosition=bottom;verticalAlign=top;whiteSpace=nowrap;fontSize=13;spacing=3;" parent="cloud" vertex="1">
+                    <mxGeometry x="487" y="60" width="56" height="56" as="geometry" />
                 </mxCell>
-                <mxCell id="pipeline" parent="1" style="html=1;fontFamily=Helvetica;whiteSpace=wrap;rounded=1;arcSize=9;align=left;verticalAlign=middle;spacing=5;strokeWidth=2;strokeColor=#167367;fillColor=#FFFFFF;fontColor=#182E43;spacingLeft=57;" value="&lt;b&gt;&lt;font style=&quot;font-size:18px&quot;&gt;CodePipeline&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;Git から Astro ソースを取得&lt;br&gt;QUEUED で順次実行&lt;/font&gt;" vertex="1">
-                    <mxGeometry height="94" width="272" x="922" y="145" as="geometry"/>
+                <mxCell id="admin-cf" value="Amazon CloudFront&lt;br&gt;管理サイト" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;fillColor=#232F3E;dashed=0;verticalLabelPosition=middle;verticalAlign=bottom;align=center;html=1;whiteSpace=wrap;fontSize=10;fontStyle=1;spacing=3;shape=mxgraph.aws4.productIcon;prIcon=mxgraph.aws4.cloudfront;verticalLabelPosition=bottom;verticalAlign=top;whiteSpace=nowrap;fontSize=13;spacing=3;" parent="cloud" vertex="1">
+                    <mxGeometry x="772" y="60" width="56" height="56" as="geometry" />
                 </mxCell>
-                <mxCell id="pipeline-codepipeline-icon" parent="pipeline" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.codepipeline;fillColor=#C925D1;strokeColor=#ffffff;aspect=fixed;gradientColor=none;connectable=0;" value="" vertex="1">
-                    <mxGeometry height="42" width="42" x="10" y="26" as="geometry"/>
+                <mxCell id="waf" value="AWS WAF&lt;br&gt;許可 CIDR 以外は 403" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;fillColor=#232F3E;dashed=0;verticalLabelPosition=middle;verticalAlign=bottom;align=center;html=1;whiteSpace=wrap;fontSize=10;fontStyle=1;spacing=3;shape=mxgraph.aws4.productIcon;prIcon=mxgraph.aws4.waf;verticalLabelPosition=bottom;verticalAlign=top;whiteSpace=nowrap;fontSize=13;spacing=3;" parent="cloud" vertex="1">
+                    <mxGeometry x="992" y="60" width="56" height="56" as="geometry" />
                 </mxCell>
-                <mxCell id="webhook" parent="1" style="html=1;fontFamily=Helvetica;whiteSpace=wrap;rounded=1;arcSize=9;align=left;verticalAlign=middle;spacing=5;strokeWidth=2;strokeColor=#167367;fillColor=#FFFFFF;fontColor=#182E43;spacingLeft=57;" value="&lt;b&gt;&lt;font style=&quot;font-size:18px&quot;&gt;Lambda Function URL&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;IAM 認証の Webhook 受け口&lt;br&gt;CodePipeline を起動&lt;/font&gt;" vertex="1">
-                    <mxGeometry height="94" width="260" x="1260" y="145" as="geometry"/>
+                <mxCell id="igw" value="IGW" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.internet_gateway;labelPosition=right;align=left;verticalLabelPosition=middle;verticalAlign=middle;whiteSpace=nowrap;fontSize=13;spacing=3;" parent="vpc" vertex="1">
+                    <mxGeometry x="518" y="-22" width="44" height="44" as="geometry" />
                 </mxCell>
-                <mxCell id="webhook-lambda-icon" parent="webhook" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.lambda;fillColor=#D86613;strokeColor=#ffffff;aspect=fixed;gradientColor=none;connectable=0;" value="" vertex="1">
-                    <mxGeometry height="42" width="42" x="10" y="26" as="geometry"/>
+                <mxCell id="alb" value="ALB" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;fillColor=#8C4FFF;strokeColor=none;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;pointerEvents=1;shape=mxgraph.aws4.application_load_balancer;verticalLabelPosition=bottom;verticalAlign=top;whiteSpace=nowrap;fontSize=13;spacing=3;" parent="vpc" vertex="1">
+                    <mxGeometry x="518" y="131" width="44" height="44" as="geometry" />
                 </mxCell>
-                <mxCell id="nat" parent="1" style="html=1;fontFamily=Helvetica;whiteSpace=wrap;rounded=1;arcSize=9;align=left;verticalAlign=middle;spacing=5;strokeWidth=2;strokeColor=#576A79;fillColor=#FFFFFF;fontColor=#182E43;spacingLeft=57;" value="&lt;b&gt;&lt;font style=&quot;font-size:18px&quot;&gt;NAT Gateway&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;Webhook・npm への通信&lt;br&gt;IGW 経由&lt;/font&gt;" vertex="1">
-                    <mxGeometry height="86" width="238" x="619" y="472" as="geometry"/>
+                <mxCell id="nat" value="NAT Gateway" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#232F3E;fillColor=#ffffff;dashed=0;verticalLabelPosition=bottom;verticalAlign=top;align=center;html=1;fontSize=12;fontStyle=0;aspect=fixed;shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.nat_gateway;verticalLabelPosition=bottom;verticalAlign=top;whiteSpace=nowrap;fontSize=13;spacing=3;" parent="public-a" vertex="1">
+                    <mxGeometry x="55" y="38" width="48" height="48" as="geometry" />
                 </mxCell>
-                <mxCell id="nat-icon" parent="nat" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.nat_gateway;fillColor=#7945B7;strokeColor=#ffffff;aspect=fixed;gradientColor=none;connectable=0;" value="" vertex="1">
-                    <mxGeometry height="42" width="42" x="10" y="22" as="geometry"/>
+                <mxCell id="nat-note" value="アプリから CodePipeline API・npm&lt;br&gt;への外向き通信" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=13;fontColor=#435565;spacing=0;" parent="public-a" vertex="1">
+                    <mxGeometry x="125" y="40" width="248" height="60" as="geometry" />
                 </mxCell>
-                <mxCell id="admin" parent="1" style="html=1;fontFamily=Helvetica;whiteSpace=wrap;rounded=1;arcSize=9;align=left;verticalAlign=middle;spacing=5;strokeWidth=2;strokeColor=#A35217;fillColor=#FFF5EC;fontColor=#182E43;spacingLeft=42;" value="&lt;b&gt;&lt;font style=&quot;font-size:19px&quot;&gt;編集者&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;cms.example.com&lt;br&gt;/wp/wp-admin/&lt;/font&gt;" vertex="1">
-                    <mxGeometry height="84" width="178" x="28" y="651" as="geometry"/>
+                <mxCell id="wp" value="ECS on Fargate&lt;br&gt;WordPress（Bedrock）&lt;br&gt;配置例：1 タスク稼働" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;fillColor=#232F3E;dashed=0;verticalLabelPosition=middle;verticalAlign=bottom;align=center;html=1;whiteSpace=wrap;fontSize=10;fontStyle=1;spacing=3;shape=mxgraph.aws4.productIcon;prIcon=mxgraph.aws4.ecs;verticalLabelPosition=bottom;verticalAlign=top;whiteSpace=nowrap;fontSize=13;spacing=3;" parent="app-a" vertex="1">
+                    <mxGeometry x="57" y="78" width="56" height="56" as="geometry" />
                 </mxCell>
-                <mxCell id="admin-users-icon" parent="admin" style="shape=mxgraph.aws4.users;fillColor=#34475A;strokeColor=none;aspect=fixed;gradientColor=none;connectable=0;" value="" vertex="1">
-                    <mxGeometry height="28" width="28" x="8" y="28" as="geometry"/>
+                <mxCell id="aurora-a" value="Amazon Aurora MySQL&lt;br&gt;Writer 1 台（読み書き）&lt;br&gt;投稿・分類・ユーザー情報&lt;br&gt;DB 認証情報：Secrets Manager" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;fillColor=#232F3E;dashed=0;verticalLabelPosition=middle;verticalAlign=bottom;align=center;html=1;whiteSpace=wrap;fontSize=10;fontStyle=1;spacing=3;shape=mxgraph.aws4.productIcon;prIcon=mxgraph.aws4.aurora;verticalLabelPosition=bottom;verticalAlign=top;whiteSpace=nowrap;fontSize=13;spacing=3;" parent="db-a" vertex="1">
+                    <mxGeometry x="67" y="78" width="56" height="56" as="geometry" />
                 </mxCell>
-                <mxCell id="admin-cf" parent="1" style="html=1;fontFamily=Helvetica;whiteSpace=wrap;rounded=1;arcSize=9;align=left;verticalAlign=middle;spacing=5;strokeWidth=2;strokeColor=#A35217;fillColor=#FFF5EC;fontColor=#182E43;spacingLeft=57;" value="&lt;b&gt;&lt;font style=&quot;font-size:18px&quot;&gt;CloudFront ＋ WAF&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;管理ホスト全体で IP 判定&lt;br&gt;許可 CIDR 以外は 403&lt;/font&gt;" vertex="1">
-                    <mxGeometry height="106" width="253" x="278" y="640" as="geometry"/>
+                <mxCell id="db-placement-b" value="DB サブネットグループ用&lt;br&gt;DB インスタンス 0 台" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=13;fontColor=#435565;spacing=0;" parent="db-b" vertex="1">
+                    <mxGeometry x="5" y="78" width="180" height="56" as="geometry" />
                 </mxCell>
-                <mxCell id="admin-cf-cloudfront-icon" parent="admin-cf" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.cloudfront;fillColor=#7242B8;strokeColor=#ffffff;aspect=fixed;gradientColor=none;connectable=0;" value="" vertex="1">
-                    <mxGeometry height="42" width="42" x="10" y="8" as="geometry"/>
+                <mxCell id="read" parent="1" source="reader" target="public-cf" edge="1" value="www.example.com" style="edgeStyle=none;rounded=0;html=1;endArrow=classic;strokeColor=#455566;strokeWidth=1.4;fontSize=12;fontColor=#263746;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="64" y="9" as="offset" />
+                    </mxGeometry>
                 </mxCell>
-                <mxCell id="admin-cf-waf-icon" parent="admin-cf" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.waf;fillColor=#BD245C;strokeColor=#ffffff;aspect=fixed;gradientColor=none;connectable=0;" value="" vertex="1">
-                    <mxGeometry height="42" width="42" x="10" y="56" as="geometry"/>
+                <mxCell id="edit" parent="1" source="admin" target="admin-cf" edge="1" value="cms.example.com/wp/wp-admin/" style="edgeStyle=none;rounded=0;html=1;endArrow=classic;strokeColor=#455566;strokeWidth=1.4;fontSize=12;fontColor=#263746;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="101" y="9" as="offset" />
+                    </mxGeometry>
                 </mxCell>
-                <mxCell id="admin-rule" parent="1" style="html=1;fontFamily=Helvetica;whiteSpace=wrap;rounded=1;arcSize=9;align=center;verticalAlign=middle;spacing=5;strokeWidth=2;strokeColor=#A35217;fillColor=#FFFFFF;fontColor=#182E43;" value="&lt;b&gt;&lt;font style=&quot;font-size:19px&quot;&gt;ALB　管理ルール&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;管理用の秘密ヘッダー&lt;br&gt;→ CMS ターゲットグループ&lt;/font&gt;" vertex="1">
-                    <mxGeometry height="106" width="238" x="619" y="640" as="geometry"/>
+                <mxCell id="origin-site" parent="cloud" source="public-cf" target="site-s3" edge="1" value="OAC" style="edgeStyle=none;rounded=0;html=1;endArrow=classic;strokeColor=#455566;strokeWidth=1.4;fontSize=12;fontColor=#263746;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="0" y="-12" as="offset" />
+                    </mxGeometry>
                 </mxCell>
-                <mxCell id="wp" parent="1" style="html=1;fontFamily=Helvetica;whiteSpace=wrap;rounded=1;arcSize=9;align=left;verticalAlign=middle;spacing=5;strokeWidth=2;strokeColor=#167367;fillColor=#FFFFFF;fontColor=#182E43;spacingLeft=57;" value="&lt;b&gt;&lt;font style=&quot;font-size:18px&quot;&gt;WordPress（Bedrock）&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;ECS on Fargate ／ 公開 IP なし&lt;br&gt;Composer で依存関係を管理&lt;br&gt;Web ルート web/・REST API&lt;/font&gt;" vertex="1">
-                    <mxGeometry height="106" width="272" x="922" y="640" as="geometry"/>
+                <mxCell id="origin-media" parent="cloud" source="public-cf" target="s3" edge="1" value="/media/* ・ OAC" style="edgeStyle=none;rounded=0;html=1;endArrow=classic;strokeColor=#455566;strokeWidth=1.4;fontSize=12;fontColor=#263746;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="0" y="-12" as="offset" />
+                    </mxGeometry>
                 </mxCell>
-                <mxCell id="wp-ecs-icon" parent="wp" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ecs;fillColor=#D86613;strokeColor=#ffffff;aspect=fixed;gradientColor=none;connectable=0;" value="" vertex="1">
-                    <mxGeometry height="42" width="42" x="10" y="32" as="geometry"/>
+                <mxCell id="filter" parent="cloud" source="waf" target="admin-cf" edge="1" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=classic;strokeColor=#455566;strokeWidth=1.4;fontSize=12;fontColor=#263746;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;dashed=1;">
+                    <mxGeometry relative="1" as="geometry" />
                 </mxCell>
-                <mxCell id="wp-secrets" parent="1" style="html=1;fontFamily=Helvetica;whiteSpace=wrap;text;align=center;verticalAlign=middle;spacing=0;fontSize=13;fontColor=#576A79;connectable=0;" value="DB 認証情報は Secrets Manager から注入" vertex="1">
-                    <mxGeometry height="24" width="272" x="922" y="750" as="geometry"/>
-                </mxCell>
-                <mxCell id="aurora" parent="1" style="html=1;fontFamily=Helvetica;whiteSpace=wrap;rounded=1;arcSize=9;align=left;verticalAlign=middle;spacing=5;strokeWidth=2;strokeColor=#576A79;fillColor=#FFFFFF;fontColor=#182E43;spacingLeft=57;" value="&lt;b&gt;&lt;font style=&quot;font-size:18px&quot;&gt;Aurora MySQL&lt;/font&gt;&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;投稿・分類・ユーザー情報&lt;br&gt;WordPress から接続&lt;/font&gt;" vertex="1">
-                    <mxGeometry height="96" width="237" x="1260" y="645" as="geometry"/>
-                </mxCell>
-                <mxCell id="aurora-aurora-icon" parent="aurora" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.aurora;fillColor=#3949AA;strokeColor=#ffffff;aspect=fixed;gradientColor=none;connectable=0;" value="" vertex="1">
-                    <mxGeometry height="42" width="42" x="10" y="27" as="geometry"/>
-                </mxCell>
-                <mxCell id="alb" parent="1" style="html=1;fontFamily=Helvetica;whiteSpace=wrap;text;align=left;verticalAlign=middle;spacing=0;fontSize=14;fontColor=#576A79;fontStyle=0;spacingLeft=54;" value="&lt;b&gt;CMS 用 HTTPS ALB&lt;/b&gt;&lt;br&gt;CloudFront の送信元のみ許可&lt;br&gt;ルール不一致は 403" vertex="1">
-                    <mxGeometry height="70" width="240" x="618" y="566" as="geometry"/>
-                </mxCell>
-                <mxCell id="alb-application_load_balancer-icon" parent="alb" style="shape=mxgraph.aws4.application_load_balancer;fillColor=#7945B7;strokeColor=none;aspect=fixed;gradientColor=none;connectable=0;" value="" vertex="1">
-                    <mxGeometry height="36" width="36" x="6" y="17" as="geometry"/>
-                </mxCell>
-                <mxCell id="reader-public-cf" edge="1" parent="1" source="reader" style="html=1;rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#215E9C;fontSize=13;fontColor=#215E9C;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="public-cf" value="">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="public-cf-site-s3" edge="1" parent="1" source="public-cf" style="html=1;rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#215E9C;fontSize=13;fontColor=#215E9C;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="site-s3" value="OAC">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="public-cf-s3" edge="1" parent="1" source="public-cf" style="html=1;rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#215E9C;fontSize=13;fontColor=#215E9C;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" target="s3" value="/media/*  ·  OAC">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="admin-admin-cf" edge="1" parent="1" source="admin" style="html=1;rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#A35217;fontSize=13;fontColor=#A35217;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="admin-cf" value="">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="admin-cf-admin-rule" edge="1" parent="1" source="admin-cf" style="html=1;rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#A35217;fontSize=13;fontColor=#A35217;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="admin-rule" value="">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="admin-rule-wp" edge="1" parent="1" source="admin-rule" style="html=1;rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#A35217;fontSize=13;fontColor=#A35217;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="wp" value="">
-                    <mxGeometry relative="1" as="geometry"/>
-                </mxCell>
-                <mxCell id="wp-webhook" edge="1" parent="1" source="wp" style="html=1;rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#167367;fontSize=13;fontColor=#167367;labelBackgroundColor=#ffffff;exitX=1;exitY=0.22;entryX=0.5;entryY=1;" target="webhook" value="公開・更新・非公開化・削除&lt;br&gt;mu-plugin が Webhook を送信（SigV4）&lt;br&gt;web/app/mu-plugins/">
-                    <mxGeometry relative="1" x="-0.45" as="geometry">
-                        <mxPoint x="110" as="offset"/>
+                <mxCell id="admin-origin" parent="cloud" source="admin-cf" target="igw" edge="1" value="HTTPS・管理用の秘密ヘッダー" style="edgeStyle=none;rounded=0;html=1;endArrow=classic;strokeColor=#455566;strokeWidth=1.4;fontSize=12;fontColor=#263746;labelBackgroundColor=#ffffff;exitX=0;exitY=0.75;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;">
+                    <mxGeometry relative="1" as="geometry">
                         <Array as="points">
-                            <mxPoint x="1227" y="663.32"/>
-                            <mxPoint x="1227" y="257"/>
-                            <mxPoint x="1390" y="257"/>
+                            <mxPoint x="720" y="102" />
+                            <mxPoint x="720" y="195" />
+                            <mxPoint x="580" y="195" />
+                        </Array>
+                        <mxPoint x="0" y="-12" as="offset" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="ingress" parent="vpc" source="igw" target="alb" edge="1" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=classic;strokeColor=#455566;strokeWidth=1.4;fontSize=12;fontColor=#263746;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;">
+                    <mxGeometry relative="1" as="geometry" />
+                </mxCell>
+                <mxCell id="alb-wp" parent="vpc" source="alb" target="wp" edge="1" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=classic;strokeColor=#455566;strokeWidth=1.4;fontSize=12;fontColor=#263746;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=0.5;entryY=0;exitDx=0;exitDy=0;entryDx=0;entryDy=0;">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="475" y="153" />
+                            <mxPoint x="475" y="325" />
+                            <mxPoint x="340" y="325" />
                         </Array>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="webhook-pipeline" edge="1" parent="1" source="webhook" style="html=1;rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#167367;fontSize=13;fontColor=#167367;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="pipeline" value="">
-                    <mxGeometry relative="1" as="geometry"/>
+                <mxCell id="sql-a" parent="vpc" source="wp" target="aurora-a" edge="1" value="MySQL" style="edgeStyle=none;rounded=0;html=1;endArrow=classic;strokeColor=#455566;strokeWidth=1.4;fontSize=12;fontColor=#263746;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="0" y="-12" as="offset" />
+                    </mxGeometry>
                 </mxCell>
-                <mxCell id="pipeline-build" edge="1" parent="1" source="pipeline" style="html=1;rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#167367;fontSize=13;fontColor=#167367;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="build" value="">
-                    <mxGeometry relative="1" as="geometry"/>
+                <mxCell id="cf-function" value="CloudFront Functions が index.html を補完" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=13;fontColor=#435565;spacing=0;" parent="cloud" vertex="1">
+                    <mxGeometry x="135" y="160" width="330" height="25" as="geometry" />
                 </mxCell>
-                <mxCell id="build-wp" edge="1" parent="1" source="build" style="html=1;rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#167367;fontSize=13;fontColor=#167367;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" target="wp" value="Cloud Map の内部 DNS&lt;br&gt;REST API で公開記事を取得">
-                    <mxGeometry relative="1" as="geometry"/>
+                <mxCell id="alb-rule" value="CloudFront の送信元のみ許可。管理ルールに一致した通信を CMS に転送し、それ以外は 403。" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=13;fontColor=#435565;spacing=0;" parent="cloud" vertex="1">
+                    <mxGeometry x="620" y="275" width="495" height="40" as="geometry" />
                 </mxCell>
-                <mxCell id="build-site-s3" edge="1" parent="1" source="build" style="html=1;rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#167367;fontSize=13;fontColor=#167367;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" target="site-s3" value="生成した dist/client/ を同期">
-                    <mxGeometry relative="1" x="0.39" as="geometry">
-                        <mxPoint x="-80" as="offset"/>
+                <mxCell id="alb-subnet-a" value="ALB の配置先" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=13;fontColor=#435565;spacing=0;" parent="public-a" vertex="1">
+                    <mxGeometry x="146" y="102" width="190" height="24" as="geometry" />
+                </mxCell>
+                <mxCell id="alb-subnet-b" value="ALB の配置先" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=13;fontColor=#435565;spacing=0;" parent="public-b" vertex="1">
+                    <mxGeometry x="85" y="56" width="210" height="28" as="geometry" />
+                </mxCell>
+                <mxCell id="nat-igw" parent="vpc" source="nat" target="igw" edge="1" value="" style="edgeStyle=none;rounded=0;html=1;endArrow=classic;strokeColor=#167367;strokeWidth=2;fontSize=12;fontColor=#263746;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;">
+                    <mxGeometry relative="1" as="geometry">
                         <Array as="points">
-                            <mxPoint x="889" y="519"/>
-                            <mxPoint x="889" y="314"/>
+                            <mxPoint x="124" y="95" />
+                            <mxPoint x="515" y="95" />
+                            <mxPoint x="515" y="0" />
                         </Array>
                     </mxGeometry>
                 </mxCell>
-                <mxCell id="wp-aurora" edge="1" parent="1" source="wp" style="html=1;rounded=0;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#576A79;fontSize=13;fontColor=#576A79;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="aurora" value="">
-                    <mxGeometry relative="1" as="geometry"/>
+                <mxCell id="wp-placement-b" value="この例では 0 タスク&lt;br&gt;ECS はここにも配置可能" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=13;fontColor=#435565;spacing=0;" parent="app-b" vertex="1">
+                    <mxGeometry x="5" y="128" width="160" height="54" as="geometry" />
+                </mxCell>
+                <mxCell id="pipeline" value="AWS CodePipeline&lt;br&gt;Git ソースを取得し、順次実行（QUEUED）" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;fillColor=#232F3E;dashed=0;verticalLabelPosition=middle;verticalAlign=bottom;align=center;html=1;whiteSpace=wrap;fontSize=10;fontStyle=1;spacing=3;shape=mxgraph.aws4.productIcon;prIcon=mxgraph.aws4.codepipeline;verticalLabelPosition=bottom;verticalAlign=top;whiteSpace=nowrap;fontSize=13;spacing=3;" parent="cloud" vertex="1">
+                    <mxGeometry x="782" y="915" width="56" height="56" as="geometry" />
+                </mxCell>
+                <mxCell id="build" value="AWS CodeBuild（VPC 接続）&lt;br&gt;Astro の静的ページを生成" style="sketch=0;outlineConnect=0;fontColor=#232F3E;gradientColor=none;strokeColor=#ffffff;fillColor=#232F3E;dashed=0;verticalLabelPosition=middle;verticalAlign=bottom;align=center;html=1;whiteSpace=wrap;fontSize=10;fontStyle=1;spacing=3;shape=mxgraph.aws4.productIcon;prIcon=mxgraph.aws4.codebuild;verticalLabelPosition=bottom;verticalAlign=top;whiteSpace=nowrap;fontSize=13;spacing=3;" parent="cloud" vertex="1">
+                    <mxGeometry x="242" y="915" width="56" height="56" as="geometry" />
+                </mxCell>
+                <mxCell id="publish-title" value="記事の自動公開（計画）" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontSize=13;fontColor=#435565;spacing=0;fontStyle=1;" parent="cloud" vertex="1">
+                    <mxGeometry x="42" y="861" width="215" height="30" as="geometry" />
+                </mxCell>
+                <mxCell id="wp-nat" parent="vpc" source="wp" target="nat" edge="1" value="" style="edgeStyle=none;html=1;rounded=0;endArrow=classic;strokeColor=#167367;strokeWidth=2;fontSize=12;fontColor=#263746;labelBackgroundColor=#ffffff;exitX=0;exitY=0.25;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="245" y="367" />
+                            <mxPoint x="245" y="259" />
+                            <mxPoint x="76" y="259" />
+                            <mxPoint x="76" y="167" />
+                        </Array>
+                        <mxPoint x="30" y="-12" as="offset" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="start-pipeline" parent="cloud" source="igw" target="pipeline" edge="1" value="StartPipelineExecution" style="edgeStyle=none;html=1;rounded=0;endArrow=classic;strokeColor=#167367;strokeWidth=2;fontSize=12;fontColor=#263746;labelBackgroundColor=#ffffff;exitX=1;exitY=0.25;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;">
+                    <mxGeometry relative="1" as="geometry" x="0.82">
+                        <Array as="points">
+                            <mxPoint x="628" y="249" />
+                            <mxPoint x="628" y="237" />
+                            <mxPoint x="1140" y="237" />
+                            <mxPoint x="1140" y="943" />
+                        </Array>
+                        <mxPoint x="0" y="-14" as="offset" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="publish-build" parent="cloud" source="pipeline" target="build" edge="1" value="ビルドを実行" style="edgeStyle=none;html=1;rounded=0;endArrow=classic;strokeColor=#455566;strokeWidth=1.4;fontSize=12;fontColor=#263746;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=1;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="0" y="-13" as="offset" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="publish-upload" parent="cloud" source="build" target="site-s3" edge="1" value="" style="edgeStyle=none;html=1;rounded=0;endArrow=classic;strokeColor=#455566;strokeWidth=1.4;fontSize=12;fontColor=#263746;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=0;entryY=0.5;exitDx=0;exitDy=0;entryDx=0;entryDy=0;">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="22" y="943" />
+                            <mxPoint x="22" y="88" />
+                        </Array>
+                        <mxPoint x="0" y="0" as="offset" />
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="publish-output" value="dist/client/ を S3 に同期（削除済みページも反映）&lt;br&gt;同期後に公開サイトの CloudFront キャッシュを無効化" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=13;fontColor=#435565;spacing=0;" parent="cloud" vertex="1">
+                    <mxGeometry x="47" y="1011" width="450" height="38" as="geometry" />
+                </mxCell>
+                <mxCell id="publish-events" value="公開・更新・非公開化・削除を mu-plugin で検知&lt;br&gt;ビルド要求を記録し、ECS タスクロールで非同期に起動" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontSize=13;fontColor=#435565;spacing=0;" parent="cloud" vertex="1">
+                    <mxGeometry x="575" y="1011" width="460" height="38" as="geometry" />
+                </mxCell>
+                <mxCell id="build-read-wp" parent="cloud" source="build" target="wp" edge="1" value="Cloud Map の内部 DNS 経由で公開記事を取得（REST API）" style="edgeStyle=none;rounded=0;html=1;endArrow=classic;strokeColor=#455566;strokeWidth=1.4;dashed=1;fontSize=12;fontColor=#263746;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;entryX=1;entryY=0.7;">
+                    <mxGeometry relative="1" x="-0.15" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="270" y="803" />
+                            <mxPoint x="510" y="803" />
+                            <mxPoint x="510" y="652" />
+                        </Array>
+                        <mxPoint x="0" y="-12" as="offset" />
+                    </mxGeometry>
                 </mxCell>
             </root>
         </mxGraphModel>
