@@ -1,11 +1,16 @@
 import * as cdk from 'aws-cdk-lib/core';
 import { Construct } from 'constructs';
 import { App } from './app/app';
+import { Edge } from './edge/edge';
 import { Network } from './network/network';
 import { Storage } from './storage/storage';
 
+interface InfraStackProps extends cdk.StackProps {
+  readonly cmsWebAclArn: string;
+}
+
 export class InfraStack extends cdk.Stack {
-  constructor(scope: Construct, id: string, props?: cdk.StackProps) {
+  constructor(scope: Construct, id: string, props: InfraStackProps) {
     super(scope, id, props);
 
     const databaseName = this.node.tryGetContext('env')?.dbName;
@@ -14,14 +19,28 @@ export class InfraStack extends cdk.Stack {
     }
 
     const network = new Network(this, 'Network');
-    new Storage(this, 'Storage');
+    const storage = new Storage(this, 'Storage');
 
+    const domainPattern = '[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+';
+    const cloudFrontCertificatePattern = 'arn:[a-z0-9-]+:acm:us-east-1:[0-9]{12}:certificate/[0-9a-fA-F-]+';
+    const siteDomainName = new cdk.CfnParameter(this, 'SiteDomainName', {
+      description: 'Public Astro site domain name, without the scheme or path',
+      allowedPattern: domainPattern,
+    });
+    const siteCertificateArn = new cdk.CfnParameter(this, 'SiteCertificateArn', {
+      description: 'ARN of the us-east-1 ACM certificate for the public site',
+      allowedPattern: cloudFrontCertificatePattern,
+    });
     const cmsDomainName = new cdk.CfnParameter(this, 'CmsDomainName', {
       description: 'WordPress domain name, without the scheme or path',
-      allowedPattern: '[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+',
+      allowedPattern: domainPattern,
+    });
+    const cmsCertificateArn = new cdk.CfnParameter(this, 'CmsCertificateArn', {
+      description: 'ARN of the us-east-1 ACM certificate for the WordPress CloudFront distribution',
+      allowedPattern: cloudFrontCertificatePattern,
     });
     const albCertificateArn = new cdk.CfnParameter(this, 'AlbCertificateArn', {
-      description: 'ARN of the ACM certificate for the ALB origin domain in the stack region',
+      description: 'ARN of the ACM certificate covering CmsDomainName in the InfraStack region',
     });
     const cloudFrontPrefixListId = new cdk.CfnParameter(this, 'CloudFrontPrefixListId', {
       description: 'ID of com.amazonaws.global.cloudfront.origin-facing in the stack region',
@@ -36,6 +55,20 @@ export class InfraStack extends cdk.Stack {
       cloudFrontPrefixListId: cloudFrontPrefixListId.valueAsString,
     });
 
+    const edge = new Edge(this, 'Edge', {
+      siteBucket: storage.siteBucket,
+      mediaBucket: storage.mediaBucket,
+      siteDomainName: siteDomainName.valueAsString,
+      siteCertificateArn: siteCertificateArn.valueAsString,
+      cmsDomainName: cmsDomainName.valueAsString,
+      cmsCertificateArn: cmsCertificateArn.valueAsString,
+      cmsLoadBalancer: app.loadBalancer,
+      cmsOriginHeaderSecret: app.originHeaderSecret,
+      cmsWebAclArn: props.cmsWebAclArn,
+    });
+
     new cdk.CfnOutput(this, 'AlbDnsName', { value: app.loadBalancer.loadBalancerDnsName });
+    new cdk.CfnOutput(this, 'SiteDistributionDomainName', { value: edge.siteDistribution.distributionDomainName });
+    new cdk.CfnOutput(this, 'CmsDistributionDomainName', { value: edge.cmsDistribution.distributionDomainName });
   }
 }

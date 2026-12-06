@@ -1,11 +1,13 @@
 import { Match, Template } from 'aws-cdk-lib/assertions';
 import { App } from 'aws-cdk-lib/core';
 import { expect, test } from 'vitest';
+import { EdgeWafStack } from '../lib/edge/waf';
 import { InfraStack } from '../lib/infra-stack';
 
 const dbName = 'testwordpress';
 const app = new App({ context: { env: { dbName } } });
-const template = Template.fromStack(new InfraStack(app, 'TestStack'));
+const waf = new EdgeWafStack(app, 'EdgeWafStack');
+const template = Template.fromStack(new InfraStack(app, 'TestStack', { cmsWebAclArn: waf.webAclArn }));
 
 test('WordPress connects to the database created from the configured name', () => {
   template.hasResourceProperties('AWS::RDS::DBCluster', { DatabaseName: dbName });
