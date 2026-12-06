@@ -18,7 +18,7 @@
   },
   "context": {
     "env": {
-      "dbName": "wordpress_headless_demo",
+      "dbName": "wordpressheadlessdemo",
       "sitePath": "/",
       "cmsPath": "/admin",
       "adminAllowedCidrs": []

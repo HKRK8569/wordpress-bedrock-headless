@@ -129,14 +129,18 @@ if (env('DATABASE_URL')) {
 /**
  * Authentication Unique Keys and Salts
  */
-Config::define('AUTH_KEY', env('AUTH_KEY'));
-Config::define('SECURE_AUTH_KEY', env('SECURE_AUTH_KEY'));
-Config::define('LOGGED_IN_KEY', env('LOGGED_IN_KEY'));
-Config::define('NONCE_KEY', env('NONCE_KEY'));
-Config::define('AUTH_SALT', env('AUTH_SALT'));
-Config::define('SECURE_AUTH_SALT', env('SECURE_AUTH_SALT'));
-Config::define('LOGGED_IN_SALT', env('LOGGED_IN_SALT'));
-Config::define('NONCE_SALT', env('NONCE_SALT'));
+$auth_secret = env('WP_AUTH_SECRET');
+$auth_constants = [
+    'AUTH_KEY', 'SECURE_AUTH_KEY', 'LOGGED_IN_KEY', 'NONCE_KEY',
+    'AUTH_SALT', 'SECURE_AUTH_SALT', 'LOGGED_IN_SALT', 'NONCE_SALT',
+];
+foreach ($auth_constants as $name) {
+    $value = env($name);
+    if ($value === null && is_string($auth_secret) && $auth_secret !== '') {
+        $value = bin2hex(hash_hkdf('sha256', $auth_secret, 32, $name));
+    }
+    Config::define($name, $value);
+}
 
 /**
  * Custom Settings
