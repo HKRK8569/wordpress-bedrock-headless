@@ -1,6 +1,7 @@
 import type { IVpc } from 'aws-cdk-lib/aws-ec2';
 import type { FargateService } from 'aws-cdk-lib/aws-ecs';
 import type { ApplicationLoadBalancer } from 'aws-cdk-lib/aws-elasticloadbalancingv2';
+import type { IBucket } from 'aws-cdk-lib/aws-s3';
 import type { ISecret } from 'aws-cdk-lib/aws-secretsmanager';
 import { Construct } from 'constructs';
 import { createAlb } from './alb';
@@ -12,6 +13,8 @@ interface AppProps {
   readonly vpc: IVpc;
   readonly databaseName: string;
   readonly cmsDomainName: string;
+  readonly mediaBucket: IBucket;
+  readonly mediaUrl: string;
   readonly albCertificateArn: string;
   readonly cloudFrontPrefixListId: string;
 }
@@ -38,6 +41,8 @@ export class App extends Construct {
       databaseCredentials: secrets.databaseCredentials,
       authSecret: secrets.wordpressAuth,
       cmsDomainName: props.cmsDomainName,
+      mediaBucket: props.mediaBucket,
+      mediaUrl: props.mediaUrl,
     });
 
     this.originHeaderSecret = secrets.originHeader;

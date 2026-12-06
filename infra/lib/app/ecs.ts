@@ -2,14 +2,17 @@ import { resolve } from 'node:path';
 import type { IVpc } from 'aws-cdk-lib/aws-ec2';
 import { Platform } from 'aws-cdk-lib/aws-ecr-assets';
 import * as ecs from 'aws-cdk-lib/aws-ecs';
+import { PolicyStatement } from 'aws-cdk-lib/aws-iam';
 import { RetentionDays } from 'aws-cdk-lib/aws-logs';
 import type { IDatabaseCluster } from 'aws-cdk-lib/aws-rds';
+import type { IBucket } from 'aws-cdk-lib/aws-s3';
 import type { ISecret } from 'aws-cdk-lib/aws-secretsmanager';
-import { IgnoreMode } from 'aws-cdk-lib/core';
+import { IgnoreMode, Stack } from 'aws-cdk-lib/core';
 import type { Construct } from 'constructs';
 
 const namespace = 'app.internal';
 const serviceName = 'wordpress';
+const mediaObjectKeyPattern = 'media/*';
 export const wordpressPort = 80;
 
 interface WordPressProps {
@@ -19,6 +22,8 @@ interface WordPressProps {
   readonly databaseCredentials: ISecret;
   readonly authSecret: ISecret;
   readonly cmsDomainName: string;
+  readonly mediaBucket: IBucket;
+  readonly mediaUrl: string;
 }
 
 export function createWordPress(scope: Construct, props: WordPressProps) {
@@ -31,6 +36,12 @@ export function createWordPress(scope: Construct, props: WordPressProps) {
     cpu: 512,
     memoryLimitMiB: 1024,
   });
+  props.mediaBucket.grantReadWrite(task.taskRole, mediaObjectKeyPattern);
+  task.addToTaskRolePolicy(new PolicyStatement({
+    actions: ['s3:PutObjectAcl'],
+    resources: [props.mediaBucket.arnForObjects(mediaObjectKeyPattern)],
+    conditions: { StringEquals: { 's3:x-amz-acl': 'bucket-owner-full-control' } },
+  }));
   const cmsUrl = `https://${props.cmsDomainName}`;
   task.addContainer('WordPress', {
     image: ecs.ContainerImage.fromAsset(resolve(__dirname, '../../../apps/wordpress'), {
@@ -44,6 +55,9 @@ export function createWordPress(scope: Construct, props: WordPressProps) {
       WP_ENV: 'production',
       WP_HOME: cmsUrl,
       WP_SITEURL: `${cmsUrl}/wp`,
+      WP_MEDIA_BUCKET: props.mediaBucket.bucketName,
+      WP_MEDIA_URL: props.mediaUrl,
+      WP_MEDIA_REGION: Stack.of(scope).region,
       DB_HOST: props.database.clusterEndpoint.socketAddress,
       DB_NAME: props.databaseName,
     },

@@ -51,6 +51,8 @@ export class InfraStack extends cdk.Stack {
       vpc: network.vpc,
       databaseName,
       cmsDomainName: cmsDomainName.valueAsString,
+      mediaBucket: storage.mediaBucket,
+      mediaUrl: `https://${siteDomainName.valueAsString}/media`,
       albCertificateArn: albCertificateArn.valueAsString,
       cloudFrontPrefixListId: cloudFrontPrefixListId.valueAsString,
     });

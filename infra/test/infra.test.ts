@@ -30,6 +30,40 @@ test('WordPress waits for Aurora and ALB checks database readiness', () => {
   });
 });
 
+test('WordPress uses the media bucket and its task role can write media objects', () => {
+  const [task] = Object.values(template.findResources('AWS::ECS::TaskDefinition'));
+  const [taskRole] = task.Properties.TaskRoleArn['Fn::GetAtt'];
+  template.hasResourceProperties('AWS::ECS::TaskDefinition', {
+    ContainerDefinitions: Match.arrayWith([Match.objectLike({
+      Name: 'WordPress',
+      Environment: Match.arrayWith([
+        { Name: 'WP_MEDIA_BUCKET', Value: { Ref: Match.stringLikeRegexp('^StorageMediaBucket') } },
+        { Name: 'WP_MEDIA_URL', Value: { 'Fn::Join': ['', ['https://', { Ref: 'SiteDomainName' }, '/media']] } },
+        { Name: 'WP_MEDIA_REGION', Value: { Ref: 'AWS::Region' } },
+      ]),
+    })]),
+  });
+
+  const bucketArn = { 'Fn::GetAtt': [Match.stringLikeRegexp('^StorageMediaBucket'), 'Arn'] };
+  const mediaArn = { 'Fn::Join': ['', [bucketArn, '/media/*']] };
+  template.hasResourceProperties('AWS::IAM::Policy', {
+    Roles: [{ Ref: taskRole }],
+    PolicyDocument: {
+      Statement: Match.arrayWith([
+        Match.objectLike({
+          Action: Match.arrayWith(['s3:GetObject*', 's3:PutObject']),
+          Resource: [bucketArn, mediaArn],
+        }),
+        Match.objectLike({
+          Action: 's3:PutObjectAcl',
+          Resource: mediaArn,
+          Condition: { StringEquals: { 's3:x-amz-acl': 'bucket-owner-full-control' } },
+        }),
+      ]),
+    },
+  });
+});
+
 test('WordPress ingress requires the CloudFront prefix list and an origin header', () => {
   const albSecurityGroup = template.getResourceId('AWS::EC2::SecurityGroup', {
     Properties: { GroupDescription: Match.stringLikeRegexp('^Automatically created Security Group for ELB') },
