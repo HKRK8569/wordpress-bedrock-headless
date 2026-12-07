@@ -10,6 +10,7 @@ export function createBuckets(scope: Construct) {
 
   return {
     siteBucket: new s3.Bucket(scope, 'SiteBucket', bucketProps),
-    mediaBucket: new s3.Bucket(scope, 'MediaBucket', bucketProps),
+    uploadsBucket: new s3.Bucket(scope, 'MediaBucket', bucketProps),
+    publicMediaBucket: new s3.Bucket(scope, 'PublicMediaBucket', bucketProps),
   };
 }

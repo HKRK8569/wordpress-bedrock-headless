@@ -30,7 +30,7 @@ test('WordPress waits for Aurora and ALB checks database readiness', () => {
   });
 });
 
-test('WordPress uses the media bucket and its task role can write media objects', () => {
+test('WordPress can store uploads privately and manage only the public upload copies', () => {
   const [task] = Object.values(template.findResources('AWS::ECS::TaskDefinition'));
   const [taskRole] = task.Properties.TaskRoleArn['Fn::GetAtt'];
   template.hasResourceProperties('AWS::ECS::TaskDefinition', {
@@ -38,6 +38,7 @@ test('WordPress uses the media bucket and its task role can write media objects'
       Name: 'WordPress',
       Environment: Match.arrayWith([
         { Name: 'WP_MEDIA_BUCKET', Value: { Ref: Match.stringLikeRegexp('^StorageMediaBucket') } },
+        { Name: 'WP_PUBLIC_MEDIA_BUCKET', Value: { Ref: Match.stringLikeRegexp('^StoragePublicMediaBucket') } },
         { Name: 'WP_MEDIA_URL', Value: { 'Fn::Join': ['', ['https://', { Ref: 'SiteDomainName' }, '/media']] } },
         { Name: 'WP_MEDIA_REGION', Value: { Ref: 'AWS::Region' } },
       ]),
@@ -46,6 +47,7 @@ test('WordPress uses the media bucket and its task role can write media objects'
 
   const bucketArn = { 'Fn::GetAtt': [Match.stringLikeRegexp('^StorageMediaBucket'), 'Arn'] };
   const mediaArn = { 'Fn::Join': ['', [bucketArn, '/media/*']] };
+  const publicBucketArn = { 'Fn::GetAtt': [Match.stringLikeRegexp('^StoragePublicMediaBucket'), 'Arn'] };
   template.hasResourceProperties('AWS::IAM::Policy', {
     Roles: [{ Ref: taskRole }],
     PolicyDocument: {
@@ -58,6 +60,15 @@ test('WordPress uses the media bucket and its task role can write media objects'
           Action: 's3:PutObjectAcl',
           Resource: mediaArn,
           Condition: { StringEquals: { 's3:x-amz-acl': 'bucket-owner-full-control' } },
+        }),
+        Match.objectLike({
+          Action: 's3:ListBucket',
+          Resource: publicBucketArn,
+          Condition: { StringEquals: { 's3:prefix': 'media/uploads/' } },
+        }),
+        Match.objectLike({
+          Action: ['s3:PutObject', 's3:DeleteObject'],
+          Resource: { 'Fn::Join': ['', [publicBucketArn, '/media/uploads/*']] },
         }),
       ]),
     },

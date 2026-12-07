@@ -6,9 +6,17 @@ The `cdk.json` file tells the CDK Toolkit how to execute your app.
 
 ## WordPress のアップロード
 
-ECS 上の WordPress は `MediaBucket` の `media/uploads/` にメディアを保存し、公開サイトの `https://<SiteDomainName>/media/uploads/…` を画像 URL として返します。Docker Compose では従来どおり `wordpress-uploads` ボリュームに保存します。
+ECS 上の WordPress は `MediaBucket` の `media/uploads/` にメディアを保存します。CMS のアップロード権限を持つユーザーは、CMS のメディア URL から短時間有効な署名付き URL にリダイレクトされます。Docker Compose では従来どおり `wordpress-uploads` ボリュームに保存します。
 
-既存の ECS タスクにアップロード済みのファイルがある場合は、タスクの切り替え前に `web/app/uploads/` の中身を `MediaBucket` の `media/uploads/` にコピーします。公開済みの本文に旧 URL がある場合は、公開 URL に更新して Astro を再ビルドします。
+WordPress の投稿・添付ファイルの変更時に、パスワードなしの公開投稿が参照するメディアを `PublicMediaBucket` に同期します。ほかの公開投稿で使われていないファイルの公開コピーは、投稿の非公開化や削除に合わせて削除します。Astro が取得する REST API は `https://<SiteDomainName>/media/uploads/…` を使います。このパスは CloudFront とブラウザでキャッシュしない設定です。
+
+既存の `MediaBucket` はアップロード用として引き継ぎます。ローカルの `web/app/uploads/` に残っているファイルがあれば、切り替え前に同バケットの `media/uploads/` にコピーします。デプロイ後、CMS にログインすると公開配信用バケットへの初回同期が走ります。既存の CloudFront で `/media/*` を一度無効化し、完了後に公開画像と非公開画像の URL をそれぞれ確認して Astro を再ビルドします。
+
+```bash
+aws cloudfront create-invalidation --distribution-id "$SITE_DISTRIBUTION_ID" --paths '/media/*'
+```
+
+`SITE_DISTRIBUTION_ID` には CDK の `SiteDistributionId` 出力を設定します。同期エラーは WordPress のログに `Media publication failed` として記録され、次のログイン済みリクエストや投稿・添付ファイルの変更で再試行します。同じ ECS タスク定義でコマンドを `php scripts/sync-media.php` に上書きして起動すると、手動で再同期できます。
 
 ## Useful commands
 

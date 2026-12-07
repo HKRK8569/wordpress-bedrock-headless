@@ -51,7 +51,8 @@ export class InfraStack extends cdk.Stack {
       vpc: network.vpc,
       databaseName,
       cmsDomainName: cmsDomainName.valueAsString,
-      mediaBucket: storage.mediaBucket,
+      uploadsBucket: storage.uploadsBucket,
+      publicMediaBucket: storage.publicMediaBucket,
       mediaUrl: `https://${siteDomainName.valueAsString}/media`,
       albCertificateArn: albCertificateArn.valueAsString,
       cloudFrontPrefixListId: cloudFrontPrefixListId.valueAsString,
@@ -59,7 +60,7 @@ export class InfraStack extends cdk.Stack {
 
     const edge = new Edge(this, 'Edge', {
       siteBucket: storage.siteBucket,
-      mediaBucket: storage.mediaBucket,
+      mediaBucket: storage.publicMediaBucket,
       siteDomainName: siteDomainName.valueAsString,
       siteCertificateArn: siteCertificateArn.valueAsString,
       cmsDomainName: cmsDomainName.valueAsString,
@@ -71,6 +72,7 @@ export class InfraStack extends cdk.Stack {
 
     new cdk.CfnOutput(this, 'AlbDnsName', { value: app.loadBalancer.loadBalancerDnsName });
     new cdk.CfnOutput(this, 'SiteDistributionDomainName', { value: edge.siteDistribution.distributionDomainName });
+    new cdk.CfnOutput(this, 'SiteDistributionId', { value: edge.siteDistribution.distributionId });
     new cdk.CfnOutput(this, 'CmsDistributionDomainName', { value: edge.cmsDistribution.distributionDomainName });
   }
 }

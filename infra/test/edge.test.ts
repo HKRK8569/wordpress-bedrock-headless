@@ -22,12 +22,19 @@ test('the public distribution routes Astro pages and media to the corresponding 
   expect(config.CacheBehaviors).toEqual([expect.objectContaining({
     PathPattern: '/media/*',
     TargetOriginId: mediaOrigin.Id,
+    CachePolicyId: CachePolicy.CACHING_DISABLED.cachePolicyId,
   })]);
   expect(config.CacheBehaviors[0].FunctionAssociations).toBeUndefined();
   expect(siteOrigin.DomainName['Fn::GetAtt'][0]).toMatch(/^StorageSiteBucket/);
-  expect(mediaOrigin.DomainName['Fn::GetAtt'][0]).toMatch(/^StorageMediaBucket/);
+  expect(mediaOrigin.DomainName['Fn::GetAtt'][0]).toMatch(/^StoragePublicMediaBucket/);
   expect(siteOrigin.OriginAccessControlId).toBeDefined();
   expect(mediaOrigin.OriginAccessControlId).toBeDefined();
+  expect(config.CacheBehaviors[0].ResponseHeadersPolicyId).toBeDefined();
+  template.hasResourceProperties('AWS::CloudFront::ResponseHeadersPolicy', {
+    ResponseHeadersPolicyConfig: Match.objectLike({
+      CustomHeadersConfig: { Items: [{ Header: 'Cache-Control', Value: 'no-store', Override: true }] },
+    }),
+  });
   template.resourcePropertiesCountIs('AWS::S3::BucketPolicy', {
     PolicyDocument: {
       Statement: Match.arrayWith([Match.objectLike({

@@ -41,6 +41,11 @@ function handler(event) {
 }
 `),
   });
+  const mediaResponseHeaders = new cloudfront.ResponseHeadersPolicy(scope, 'MediaResponseHeaders', {
+    customHeadersBehavior: {
+      customHeaders: [{ header: 'Cache-Control', value: 'no-store', override: true }],
+    },
+  });
 
   return new cloudfront.Distribution(scope, 'SiteDistribution', {
     domainNames: [props.domainName],
@@ -55,6 +60,8 @@ function handler(event) {
       '/media/*': {
         origin: origins.S3BucketOrigin.withOriginAccessControl(props.mediaBucket),
         viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+        cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
+        responseHeadersPolicy: mediaResponseHeaders,
       },
     },
   });

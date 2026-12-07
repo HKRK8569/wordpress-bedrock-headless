@@ -22,7 +22,8 @@ interface WordPressProps {
   readonly databaseCredentials: ISecret;
   readonly authSecret: ISecret;
   readonly cmsDomainName: string;
-  readonly mediaBucket: IBucket;
+  readonly uploadsBucket: IBucket;
+  readonly publicMediaBucket: IBucket;
   readonly mediaUrl: string;
 }
 
@@ -36,11 +37,20 @@ export function createWordPress(scope: Construct, props: WordPressProps) {
     cpu: 512,
     memoryLimitMiB: 1024,
   });
-  props.mediaBucket.grantReadWrite(task.taskRole, mediaObjectKeyPattern);
+  props.uploadsBucket.grantReadWrite(task.taskRole, mediaObjectKeyPattern);
   task.addToTaskRolePolicy(new PolicyStatement({
     actions: ['s3:PutObjectAcl'],
-    resources: [props.mediaBucket.arnForObjects(mediaObjectKeyPattern)],
+    resources: [props.uploadsBucket.arnForObjects(mediaObjectKeyPattern)],
     conditions: { StringEquals: { 's3:x-amz-acl': 'bucket-owner-full-control' } },
+  }));
+  task.addToTaskRolePolicy(new PolicyStatement({
+    actions: ['s3:ListBucket'],
+    resources: [props.publicMediaBucket.bucketArn],
+    conditions: { StringEquals: { 's3:prefix': 'media/uploads/' } },
+  }));
+  task.addToTaskRolePolicy(new PolicyStatement({
+    actions: ['s3:PutObject', 's3:DeleteObject'],
+    resources: [props.publicMediaBucket.arnForObjects('media/uploads/*')],
   }));
   const cmsUrl = `https://${props.cmsDomainName}`;
   task.addContainer('WordPress', {
@@ -55,7 +65,8 @@ export function createWordPress(scope: Construct, props: WordPressProps) {
       WP_ENV: 'production',
       WP_HOME: cmsUrl,
       WP_SITEURL: `${cmsUrl}/wp`,
-      WP_MEDIA_BUCKET: props.mediaBucket.bucketName,
+      WP_MEDIA_BUCKET: props.uploadsBucket.bucketName,
+      WP_PUBLIC_MEDIA_BUCKET: props.publicMediaBucket.bucketName,
       WP_MEDIA_URL: props.mediaUrl,
       WP_MEDIA_REGION: Stack.of(scope).region,
       DB_HOST: props.database.clusterEndpoint.socketAddress,

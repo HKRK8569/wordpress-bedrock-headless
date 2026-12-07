@@ -13,7 +13,8 @@ interface AppProps {
   readonly vpc: IVpc;
   readonly databaseName: string;
   readonly cmsDomainName: string;
-  readonly mediaBucket: IBucket;
+  readonly uploadsBucket: IBucket;
+  readonly publicMediaBucket: IBucket;
   readonly mediaUrl: string;
   readonly albCertificateArn: string;
   readonly cloudFrontPrefixListId: string;
@@ -41,7 +42,8 @@ export class App extends Construct {
       databaseCredentials: secrets.databaseCredentials,
       authSecret: secrets.wordpressAuth,
       cmsDomainName: props.cmsDomainName,
-      mediaBucket: props.mediaBucket,
+      uploadsBucket: props.uploadsBucket,
+      publicMediaBucket: props.publicMediaBucket,
       mediaUrl: props.mediaUrl,
     });
 

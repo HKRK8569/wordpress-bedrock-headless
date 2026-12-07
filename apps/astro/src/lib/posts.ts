@@ -38,7 +38,7 @@ export const postSchema = z.object({
     terms.push({ id, name });
   }
 
-  const image = imageSchema.safeParse(_embedded?.['wp:featuredmedia'][0]).data;
+  const image = post.content.protected ? undefined : imageSchema.safeParse(_embedded?.['wp:featuredmedia'][0]).data;
   return {
     ...post,
     categories,
