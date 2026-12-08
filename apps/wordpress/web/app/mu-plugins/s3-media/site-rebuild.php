@@ -10,6 +10,7 @@ final class HeadlessSiteRebuild
     public function __construct(
         private readonly string $pipelineName,
         private readonly string $region,
+        private readonly ?CodePipelineClient $client = null,
     ) {}
 
     public function enqueue(): void
@@ -52,7 +53,7 @@ final class HeadlessSiteRebuild
             return;
         }
 
-        $client = new CodePipelineClient([
+        $client = $this->client ?? new CodePipelineClient([
             'version' => '2015-07-09',
             'region' => $this->region,
             'credentials' => CredentialProvider::memoize(CredentialProvider::ecsCredentials()),

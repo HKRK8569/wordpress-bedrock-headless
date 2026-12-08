@@ -47,3 +47,15 @@ docker compose exec -u www-data wordpress php scripts/seed-posts.php
 
 失敗時は次のログイン済みリクエストで再試行します。WP-Cron が動作する環境では、5 分間隔のイベントでも再試行します。手動で再試行する場合は WordPress コンテナのアプリケーションディレクトリで `php scripts/sync-media.php` を実行します。
 
+## WordPress プラグインのテスト
+
+PHP 8.5 と Composer を用意し、リポジトリのルートから実行します。接続設定を変更している場合は `WP_TEST_DB_*` をローカルの MySQL に合わせます。テスト用テーブルには実行ごとに固有の接頭辞を付け、終了時に削除します。S3 と CodePipeline はモックで実行します。
+
+```bash
+cd apps
+docker compose up -d --wait db
+cd wordpress
+composer install
+WP_TEST_DB_HOST=127.0.0.1:3306 WP_TEST_DB_NAME=wordpress \
+  WP_TEST_DB_USER=wordpress WP_TEST_DB_PASSWORD=wordpress-local composer test
+```
