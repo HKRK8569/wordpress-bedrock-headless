@@ -5,12 +5,15 @@ final class HeadlessMediaPublication
     private const PREFIX = 'media/uploads/';
     private const PENDING = 'headless_media_sync_pending';
     private const SYNCED_BUCKET = 'headless_media_synced_bucket';
+    private const REBUILD_RETRY = 'headless_retry_site_rebuild';
+    private const REBUILD_RETRY_INTERVAL = 'headless_every_five_minutes';
     private bool $changed = false;
 
     public function __construct(
         private readonly string $uploadsBucket,
         private readonly string $publicBucket,
         private readonly string $publicUrl,
+        private readonly ?HeadlessSiteRebuild $rebuild = null,
     ) {}
 
     public function register(): void
@@ -26,12 +29,34 @@ final class HeadlessMediaPublication
         }
         add_action('shutdown', $this->syncPending(...), 5);
         add_action('headless_sync_media', $this->sync(...));
+        if ($this->rebuild !== null) {
+            add_filter('cron_schedules', $this->retrySchedule(...));
+            add_action('init', $this->scheduleRetry(...));
+            add_action(self::REBUILD_RETRY, $this->syncPending(...));
+        }
+    }
+
+    public function retrySchedule(array $schedules): array
+    {
+        $schedules[self::REBUILD_RETRY_INTERVAL] = ['interval' => 5 * MINUTE_IN_SECONDS, 'display' => 'Every five minutes'];
+
+        return $schedules;
+    }
+
+    public function scheduleRetry(): void
+    {
+        if (!wp_installing() && !wp_next_scheduled(self::REBUILD_RETRY)) {
+            wp_schedule_event(time() + 5 * MINUTE_IN_SECONDS, self::REBUILD_RETRY_INTERVAL, self::REBUILD_RETRY);
+        }
     }
 
     public function postChanged(int $id, WP_Post $post, bool $update, ?WP_Post $before): void
     {
         if ($this->isPublic($post) || ($before !== null && $this->isPublic($before))) {
             $this->markPending();
+        }
+        if ($this->isPublished($post) || ($before !== null && $this->isPublished($before))) {
+            $this->enqueueRebuild();
         }
     }
 
@@ -40,19 +65,37 @@ final class HeadlessMediaPublication
         if ($post->post_type === 'post' || $post->post_type === 'attachment') {
             $this->markPending();
         }
+        if ($this->isPublished($post)) {
+            $this->enqueueRebuild();
+        }
     }
 
     public function metaChanged(mixed $metaIds, int $postId, string $key): void
     {
-        if (in_array($key, ['_wp_attached_file', '_wp_attachment_metadata'], true)
-            || ($key === '_thumbnail_id' && ($post = get_post($postId)) && $this->isPublic($post))) {
+        if (in_array($key, ['_wp_attached_file', '_wp_attachment_metadata'], true)) {
             $this->markPending();
+        } elseif ($key === '_thumbnail_id' && ($post = get_post($postId)) && $this->isPublic($post)) {
+            $this->markPending();
+            $this->enqueueRebuild();
         }
+    }
+
+    private function isPublished(WP_Post $post): bool
+    {
+        return $post->post_type === 'post' && $post->post_status === 'publish';
     }
 
     private function isPublic(WP_Post $post): bool
     {
-        return $post->post_type === 'post' && $post->post_status === 'publish' && $post->post_password === '';
+        return $this->isPublished($post) && $post->post_password === '';
+    }
+
+    private function enqueueRebuild(): void
+    {
+        if ($this->rebuild !== null) {
+            $this->rebuild->enqueue();
+            $this->changed = true;
+        }
     }
 
     private function markPending(): void
@@ -63,15 +106,15 @@ final class HeadlessMediaPublication
 
     public function syncPending(): void
     {
-        if (!$this->changed && !(is_user_logged_in()
-            && (get_option(self::PENDING) || get_option(self::SYNCED_BUCKET) !== $this->publicBucket))) {
-            return;
-        }
-
         try {
-            $this->sync();
+            $loggedIn = is_user_logged_in();
+            if ($this->changed
+                || ($loggedIn && (get_option(self::PENDING) || get_option(self::SYNCED_BUCKET) !== $this->publicBucket))
+                || (($loggedIn || doing_action(self::REBUILD_RETRY)) && $this->rebuild?->pendingToken() !== null)) {
+                $this->sync();
+            }
         } catch (Throwable $error) {
-            error_log('Media publication failed: ' . $error->getMessage());
+            error_log('Media publication or site rebuild failed: ' . $error->getMessage());
         }
     }
 
@@ -86,19 +129,35 @@ final class HeadlessMediaPublication
 
         try {
             // Read the marker after obtaining the lock. A concurrent edit can leave a newer marker.
-            $pending = $wpdb->get_var($wpdb->prepare(
-                "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s",
-                self::PENDING,
-            ));
+            $rebuildToken = $this->rebuild?->pendingToken();
+            $pending = $this->pendingMedia();
             $this->syncObjects();
             update_option(self::SYNCED_BUCKET, $this->publicBucket, false);
             if ($pending !== null) {
                 $wpdb->delete($wpdb->options, ['option_name' => self::PENDING, 'option_value' => $pending]);
                 wp_cache_delete(self::PENDING, 'options');
             }
+            if ($rebuildToken !== null && $this->pendingMedia() === null) {
+                $this->rebuild->startPending($rebuildToken);
+            }
         } finally {
             $wpdb->get_var($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $lock));
         }
+    }
+
+    private function pendingMedia(): ?string
+    {
+        global $wpdb;
+
+        $pending = $wpdb->get_var($wpdb->prepare(
+            "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s",
+            self::PENDING,
+        ));
+        if ($wpdb->last_error !== '') {
+            throw new RuntimeException('Could not read the media publication request.');
+        }
+
+        return $pending;
     }
 
     private function syncObjects(): void

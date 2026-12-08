@@ -28,4 +28,11 @@ define('S3_UPLOADS_OBJECT_ACL', 'bucket-owner-full-control');
 require_once dirname(__DIR__, 3) . '/vendor/humanmade/s3-uploads/s3-uploads.php';
 require_once __DIR__ . '/s3-media/publication.php';
 
-(new HeadlessMediaPublication($media_bucket, $public_bucket, rtrim($media_url, '/')))->register();
+$pipeline_name = getenv('WP_REBUILD_PIPELINE_NAME');
+$rebuild = null;
+if ($pipeline_name !== false && $pipeline_name !== '') {
+    require_once __DIR__ . '/s3-media/site-rebuild.php';
+    $rebuild = new HeadlessSiteRebuild($pipeline_name, getenv('AWS_REGION') ?: $media_region);
+}
+
+(new HeadlessMediaPublication($media_bucket, $public_bucket, rtrim($media_url, '/'), $rebuild))->register();

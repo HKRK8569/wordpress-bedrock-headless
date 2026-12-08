@@ -11,5 +11,11 @@ if (!has_action('headless_sync_media')) {
     exit(1);
 }
 
-do_action('headless_sync_media');
+try {
+    do_action('headless_sync_media');
+} catch (Throwable $error) {
+    fwrite(STDERR, $error->getMessage() . "\n");
+    exit(1);
+}
+
 fwrite(STDOUT, "Public media synchronized.\n");
