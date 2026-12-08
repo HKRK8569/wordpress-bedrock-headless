@@ -11,7 +11,7 @@ const waf = new EdgeWafStack(app, 'EdgeWafStack');
 const stack = new InfraStack(app, 'InfraStack', { cmsWebAclArn: waf.webAclArn });
 const template = Template.fromStack(stack);
 
-test('the public distribution routes Astro pages and media to the corresponding private S3 origins', () => {
+test('公開用 CloudFront は Astro のページとメディアをそれぞれの非公開 S3 オリジンに振り分ける', () => {
   const siteId = template.getResourceId('AWS::CloudFront::Distribution', {
     Properties: { DistributionConfig: { Aliases: [{ Ref: 'SiteDomainName' }] } },
   });
@@ -50,7 +50,7 @@ test('the public distribution routes Astro pages and media to the corresponding 
   }, 2);
 });
 
-test('the public viewer-request function resolves Astro directory indexes', () => {
+test('公開サイトのビューアリクエスト関数はディレクトリ形式の URL を index.html に書き換える', () => {
   const [rewrite] = Object.values(template.findResources('AWS::CloudFront::Function'));
   const code = rewrite.Properties.FunctionCode;
   for (const [uri, expected] of [
@@ -66,7 +66,7 @@ test('the public viewer-request function resolves Astro directory indexes', () =
   }
 });
 
-test('the CMS distribution uses WAF and the ALB origin secret without caching viewer requests', () => {
+test('CMS 用 CloudFront は WAF と ALB のオリジン認証ヘッダーを使い、キャッシュを無効にする', () => {
   const [listenerRule] = Object.values(template.findResources('AWS::ElasticLoadBalancingV2::ListenerRule'));
   const [headerValue] = listenerRule.Properties.Conditions[0].HttpHeaderConfig.Values;
   template.hasResourceProperties('AWS::CloudFront::Distribution', {
@@ -88,7 +88,7 @@ test('the CMS distribution uses WAF and the ALB origin secret without caching vi
   });
 });
 
-test('the CMS Web ACL blocks by default and uses separate IPv4 and IPv6 allowlists', () => {
+test('CMS の Web ACL はデフォルトでアクセスを拒否し、IPv4 と IPv6 の許可リストを個別に使う', () => {
   const config = new App({
     context: { env: { adminAllowedCidrs: ['198.51.100.7/32', '2001:db8::1/128'] } },
   });

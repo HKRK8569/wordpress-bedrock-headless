@@ -9,7 +9,7 @@ const app = new App({ context: { env: { dbName } } });
 const waf = new EdgeWafStack(app, 'EdgeWafStack');
 const template = Template.fromStack(new InfraStack(app, 'TestStack', { cmsWebAclArn: waf.webAclArn }));
 
-test('WordPress connects to the database created from the configured name', () => {
+test('WordPress は設定された名前で作成されたデータベースに接続する', () => {
   template.hasResourceProperties('AWS::RDS::DBCluster', { DatabaseName: dbName });
   template.hasResourceProperties('AWS::ECS::TaskDefinition', {
     ContainerDefinitions: Match.arrayWith([
@@ -21,7 +21,7 @@ test('WordPress connects to the database created from the configured name', () =
   });
 });
 
-test('WordPress waits for Aurora and ALB checks database readiness', () => {
+test('WordPress は Aurora の起動を待ち、ALB はデータベースの準備状態を確認する', () => {
   const writer = template.getResourceId('AWS::RDS::DBInstance');
   template.hasResource('AWS::ECS::Service', { DependsOn: Match.arrayWith([writer]) });
   template.hasResourceProperties('AWS::ElasticLoadBalancingV2::TargetGroup', {
@@ -30,7 +30,7 @@ test('WordPress waits for Aurora and ALB checks database readiness', () => {
   });
 });
 
-test('WordPress can store uploads privately and manage only the public upload copies', () => {
+test('WordPress はアップロードを非公開で保存し、公開用バケットでは配信用のコピーだけを管理できる', () => {
   const [task] = Object.values(template.findResources('AWS::ECS::TaskDefinition'));
   const [taskRole] = task.Properties.TaskRoleArn['Fn::GetAtt'];
   template.hasResourceProperties('AWS::ECS::TaskDefinition', {
@@ -75,7 +75,7 @@ test('WordPress can store uploads privately and manage only the public upload co
   });
 });
 
-test('WordPress ingress requires the CloudFront prefix list and an origin header', () => {
+test('WordPress への外部アクセスには CloudFront のプレフィックスリストとオリジン認証ヘッダーが必要', () => {
   const albSecurityGroup = template.getResourceId('AWS::EC2::SecurityGroup', {
     Properties: { GroupDescription: Match.stringLikeRegexp('^Automatically created Security Group for ELB') },
   });
