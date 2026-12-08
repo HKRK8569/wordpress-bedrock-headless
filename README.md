@@ -19,7 +19,9 @@ docker compose up -d
 
 ### 2. Astro を起動
 
-別のターミナルで Node.js `22.23.4` 以上と pnpm `12.18.0` を用意し、リポジトリのルートから実行します。
+Astro と infra で使う Node.js のバージョンは、ルートの `.node-version` と `package.json` の `volta.node` に記載しています。Node.js を更新するときは両方の値を揃えてください。
+
+別のターミナルで、指定の Node.js と pnpm `12.18.0` を使い、リポジトリのルートから実行します。
 
 ```bash
 cd apps/astro
