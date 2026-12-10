@@ -5,9 +5,9 @@ import { EdgeWafStack } from '../lib/edge/waf';
 import { InfraStack } from '../lib/infra-stack';
 
 const dbName = 'testwordpress';
-const app = new App({ context: { env: { dbName } } });
+const app = new App({ context: { env: { sourceRepository: 'Example/WordPress', sourceBranch: 'release', dbName } } });
 const waf = new EdgeWafStack(app, 'EdgeWafStack');
-const template = Template.fromStack(new InfraStack(app, 'TestStack', { cmsWebAclArn: waf.webAclArn }));
+const template = Template.fromStack(new InfraStack(app, 'TestStack', { cmsWebAclArn: waf.webAclArn, env: { account: '123456789012', region: 'ap-northeast-1' } }));
 
 test('WordPress は設定された名前で作成されたデータベースに接続する', () => {
   template.hasResourceProperties('AWS::RDS::DBCluster', { DatabaseName: dbName });
@@ -41,7 +41,7 @@ test('WordPress はアップロードを非公開で保存し、公開用バケ�
       Environment: Match.arrayWith([
         { Name: 'WP_MEDIA_BUCKET', Value: { Ref: Match.stringLikeRegexp('^StorageMediaBucket') } },
         { Name: 'WP_PUBLIC_MEDIA_BUCKET', Value: { Ref: Match.stringLikeRegexp('^StoragePublicMediaBucket') } },
-        { Name: 'WP_MEDIA_REGION', Value: { Ref: 'AWS::Region' } },
+        { Name: 'WP_MEDIA_REGION', Value: 'ap-northeast-1' },
         { Name: 'WP_HOME', Value: { 'Fn::Join': ['', ['https://', cmsDomain]] } },
         { Name: 'WP_SITEURL', Value: { 'Fn::Join': ['', ['https://', cmsDomain, '/wp']] } },
         { Name: 'WP_MEDIA_URL', Value: { 'Fn::Join': ['', ['https://', siteDomain, '/media']] } },
@@ -95,7 +95,7 @@ test('WordPress への外部アクセスには CloudFront のプレフィック�
   expect(ingress[0].Properties).toMatchObject({
     FromPort: 80,
     ToPort: 80,
-    SourcePrefixListId: { Ref: 'CloudFrontPrefixListId' },
+    SourcePrefixListId: 'pl-xxxxxxxx',
   });
 
   template.resourceCountIs('AWS::ElasticLoadBalancingV2::Listener', 1);
@@ -114,5 +114,44 @@ test('WordPress への外部アクセスには CloudFront のプレフィック�
   });
   template.hasResourceProperties('AWS::ECS::Service', {
     NetworkConfiguration: { AwsvpcConfiguration: { AssignPublicIp: 'DISABLED' } },
+  });
+});
+
+test('プレフィックスリストの検索と設定済み接続 ARN でデプロイ時のパラメータを省ける', () => {
+  const sourceConnectionArn = 'arn:aws:codeconnections:ap-northeast-1:123456789012:connection/44444444-4444-4444-4444-444444444444';
+  const configuredApp = new App({
+    context: {
+      env: {
+        dbName,
+        sourceRepository: 'Example/WordPress',
+        sourceBranch: 'release',
+        sourceConnectionArn,
+      },
+    },
+  });
+  const configuredWaf = new EdgeWafStack(configuredApp, 'EdgeWafStack');
+  const configuredTemplate = Template.fromStack(
+    new InfraStack(configuredApp, 'ConfiguredStack', {
+      cmsWebAclArn: configuredWaf.webAclArn,
+      env: { account: '123456789012', region: 'ap-northeast-1' },
+    }),
+  );
+
+  expect(configuredTemplate.toJSON().Parameters).not.toHaveProperty('CloudFrontPrefixListId');
+  expect(configuredTemplate.toJSON().Parameters).not.toHaveProperty('SourceConnectionArn');
+  expect(configuredApp.synth().manifest.missing).toEqual(expect.arrayContaining([
+    expect.objectContaining({
+      props: expect.objectContaining({
+        region: 'ap-northeast-1',
+        propertyMatch: { PrefixListName: 'com.amazonaws.global.cloudfront.origin-facing' },
+      }),
+    }),
+  ]));
+  configuredTemplate.hasResourceProperties('AWS::CodePipeline::Pipeline', {
+    Stages: Match.arrayWith([Match.objectLike({
+      Actions: Match.arrayWith([Match.objectLike({
+        Configuration: Match.objectLike({ ConnectionArn: sourceConnectionArn }),
+      })]),
+    })]),
   });
 });

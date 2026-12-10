@@ -2,7 +2,6 @@ import type { IProject } from 'aws-cdk-lib/aws-codebuild';
 import * as codepipeline from 'aws-cdk-lib/aws-codepipeline';
 import { CodeBuildAction, CodeStarConnectionsSourceAction } from 'aws-cdk-lib/aws-codepipeline-actions';
 import { PolicyStatement } from 'aws-cdk-lib/aws-iam';
-import { Fn } from 'aws-cdk-lib/core';
 import type { Construct } from 'constructs';
 
 interface CodePipelineProps {
@@ -20,15 +19,15 @@ export function createCodePipeline(scope: Construct, props: CodePipelineProps): 
     usePipelineRoleForActions: true,
   });
   const source = new codepipeline.Artifact('Source');
-  const repositoryParts = Fn.split('/', props.repository, 2);
+  const [owner, repo] = props.repository.split('/');
 
   pipeline.addStage({
     stageName: 'Source',
     actions: [new CodeStarConnectionsSourceAction({
       actionName: 'Git',
       connectionArn: props.connectionArn,
-      owner: repositoryParts[0],
-      repo: repositoryParts[1],
+      owner,
+      repo,
       branch: props.branch,
       triggerOnPush: true,
       output: source,

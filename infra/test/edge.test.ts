@@ -6,9 +6,9 @@ import { expect, test } from 'vitest';
 import { EdgeWafStack } from '../lib/edge/waf';
 import { InfraStack } from '../lib/infra-stack';
 
-const app = new App({ context: { env: { dbName: 'testwordpress', adminAllowedCidrs: [] } } });
+const app = new App({ context: { env: { sourceRepository: 'Example/WordPress', sourceBranch: 'release', dbName: 'testwordpress', adminAllowedCidrs: [] } } });
 const waf = new EdgeWafStack(app, 'EdgeWafStack');
-const stack = new InfraStack(app, 'InfraStack', { cmsWebAclArn: waf.webAclArn });
+const stack = new InfraStack(app, 'InfraStack', { cmsWebAclArn: waf.webAclArn, env: { account: '123456789012', region: 'ap-northeast-1' } });
 const template = Template.fromStack(stack);
 
 test('公開用 CloudFront は Astro のページとメディアをそれぞれの非公開 S3 オリジンに振り分ける', () => {

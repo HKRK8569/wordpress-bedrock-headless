@@ -4,14 +4,13 @@ import { expect, test } from 'vitest';
 import { EdgeWafStack } from '../lib/edge/waf';
 import { InfraStack } from '../lib/infra-stack';
 
-const app = new App({ context: { env: { dbName: 'testwordpress' } } });
+const app = new App({ context: { env: { sourceRepository: 'Example/WordPress', sourceBranch: 'release', dbName: 'testwordpress' } } });
 const waf = new EdgeWafStack(app, 'EdgeWafStack');
-const template = Template.fromStack(new InfraStack(app, 'TestStack', { cmsWebAclArn: waf.webAclArn }));
+const template = Template.fromStack(new InfraStack(app, 'TestStack', { cmsWebAclArn: waf.webAclArn, env: { account: '123456789012', region: 'ap-northeast-1' } }));
 
 test('WordPress と Git の変更は同じ QUEUED モードのパイプラインを起動する', () => {
   const pipelineId = template.getResourceId('AWS::CodePipeline::Pipeline');
   const buildId = template.getResourceId('AWS::CodeBuild::Project');
-  const repositoryParts = { 'Fn::Split': ['/', { Ref: 'SourceRepository' }] };
   template.hasResourceProperties('AWS::CodePipeline::Pipeline', {
     PipelineType: 'V2',
     ExecutionMode: 'QUEUED',
@@ -20,8 +19,8 @@ test('WordPress と Git の変更は同じ QUEUED モードのパイプライン
         ActionTypeId: Match.objectLike({ Provider: 'CodeStarSourceConnection' }),
         Configuration: {
           ConnectionArn: { Ref: 'SourceConnectionArn' },
-          FullRepositoryId: { 'Fn::Join': ['', [{ 'Fn::Select': [0, repositoryParts] }, '/', { 'Fn::Select': [1, repositoryParts] }]] },
-          BranchName: { Ref: 'SourceBranch' },
+          FullRepositoryId: 'Example/WordPress',
+          BranchName: 'release',
           DetectChanges: true,
         },
         OutputArtifacts: [{ Name: 'Source' }],
@@ -43,7 +42,7 @@ test('WordPress と Git の変更は同じ QUEUED モードのパイプライン
     Roles: [{ Ref: taskRole }],
     PolicyDocument: { Statement: Match.arrayWith([Match.objectLike({
       Action: 'codepipeline:StartPipelineExecution',
-      Resource: { 'Fn::Join': ['', Match.arrayWith([':codepipeline:', { Ref: pipelineId }])] },
+      Resource: { 'Fn::Join': ['', Match.arrayWith([':codepipeline:ap-northeast-1:123456789012:', { Ref: pipelineId }])] },
     })]) },
   });
 });

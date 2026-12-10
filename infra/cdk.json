@@ -19,6 +19,9 @@
   "context": {
     "env": {
       "dbName": "wordpressheadlessdemo",
+      "sourceRepository": "",
+      "sourceBranch": "main",
+      "sourceConnectionArn": null,
       "sitePath": "/",
       "cmsPath": "/admin",
       "adminAllowedCidrs": []
