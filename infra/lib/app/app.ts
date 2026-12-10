@@ -1,12 +1,14 @@
-import type { IVpc } from 'aws-cdk-lib/aws-ec2';
-import type { FargateService } from 'aws-cdk-lib/aws-ecs';
+import type { IPipeline } from 'aws-cdk-lib/aws-codepipeline';
+import { Port, type IConnectable, type IVpc } from 'aws-cdk-lib/aws-ec2';
+import type { ContainerDefinition, FargateService } from 'aws-cdk-lib/aws-ecs';
 import type { ApplicationLoadBalancer } from 'aws-cdk-lib/aws-elasticloadbalancingv2';
+import { PolicyStatement } from 'aws-cdk-lib/aws-iam';
 import type { IBucket } from 'aws-cdk-lib/aws-s3';
 import type { ISecret } from 'aws-cdk-lib/aws-secretsmanager';
 import { Construct } from 'constructs';
 import { createAlb } from './alb';
 import { createAurora } from './aurora';
-import { createWordPress } from './ecs';
+import { createWordPress, wordpressPort } from './ecs';
 import { createAppSecrets } from './secrets';
 
 interface AppProps {
@@ -25,6 +27,7 @@ export class App extends Construct {
   public readonly originHeaderSecret: ISecret;
   public readonly wordpressService: FargateService;
   public readonly wordpressInternalUrl: string;
+  private readonly wordpressContainer: ContainerDefinition;
 
   constructor(scope: Construct, id: string, props: AppProps) {
     super(scope, id);
@@ -48,6 +51,7 @@ export class App extends Construct {
     });
 
     this.originHeaderSecret = secrets.originHeader;
+    this.wordpressContainer = wordpress.container;
     this.wordpressService = wordpress.service;
     this.wordpressInternalUrl = wordpress.internalUrl;
     this.loadBalancer = createAlb(this, {
@@ -57,5 +61,14 @@ export class App extends Construct {
       originHeaderSecret: this.originHeaderSecret,
       wordpressService: this.wordpressService,
     });
+  }
+
+  public connectSitePipeline(pipeline: IPipeline, build: IConnectable): void {
+    this.wordpressService.connections.allowFrom(build, Port.tcp(wordpressPort), 'Site CodeBuild to WordPress');
+    this.wordpressContainer.addEnvironment('WP_REBUILD_PIPELINE_NAME', pipeline.pipelineName);
+    this.wordpressService.taskDefinition.addToTaskRolePolicy(new PolicyStatement({
+      actions: ['codepipeline:StartPipelineExecution'],
+      resources: [pipeline.pipelineArn],
+    }));
   }
 }

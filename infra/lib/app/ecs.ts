@@ -53,7 +53,7 @@ export function createWordPress(scope: Construct, props: WordPressProps) {
     resources: [props.publicMediaBucket.arnForObjects('media/uploads/*')],
   }));
   const cmsUrl = `https://${props.cmsDomainName}`;
-  task.addContainer('WordPress', {
+  const container = task.addContainer('WordPress', {
     image: ecs.ContainerImage.fromAsset(resolve(__dirname, '../../../apps/wordpress'), {
       platform: Platform.LINUX_AMD64,
       ignoreMode: IgnoreMode.DOCKER,
@@ -96,5 +96,5 @@ export function createWordPress(scope: Construct, props: WordPressProps) {
   const cfnService = service.node.defaultChild as ecs.CfnService;
   cfnService.node.addDependency(props.database);
 
-  return { service, internalUrl: `http://${serviceName}.${namespace}` };
+  return { container, service, internalUrl: `http://${serviceName}.${namespace}/` };
 }
