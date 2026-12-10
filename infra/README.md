@@ -1,29 +1,61 @@
-# Welcome to your CDK TypeScript project(WIP)
+# wordpress-headless-infra
 
-This is a blank project for CDK development with TypeScript.
+## デプロイ手順
 
-The `cdk.json` file tells the CDK Toolkit how to execute your app.
+### 1. GitHub 接続を準備する
 
-## WordPress のアップロード
-
-ECS 上の WordPress は `MediaBucket` の `media/uploads/` にメディアを保存します。CMS のアップロード権限を持つユーザーは、CMS のメディア URL から短時間有効な署名付き URL にリダイレクトされます。Docker Compose では従来どおり `wordpress-uploads` ボリュームに保存します。
-
-WordPress の投稿・添付ファイルの変更時に、パスワードなしの公開投稿が参照するメディアを `PublicMediaBucket` に同期します。ほかの公開投稿で使われていないファイルの公開コピーは、投稿の非公開化や削除に合わせて削除します。Astro が取得する REST API は `https://<SiteDomainName>/media/uploads/…` を使います。このパスは CloudFront とブラウザでキャッシュしない設定です。
-
-既存の `MediaBucket` はアップロード用として引き継ぎます。ローカルの `web/app/uploads/` に残っているファイルがあれば、切り替え前に同バケットの `media/uploads/` にコピーします。デプロイ後、CMS にログインすると公開配信用バケットへの初回同期が走ります。既存の CloudFront で `/media/*` を一度無効化し、完了後に公開画像と非公開画像の URL をそれぞれ確認して Astro を再ビルドします。
+AWS アクセスポータルでデプロイ先のアカウントとロールを選び、**Access keys** に表示される Bash 用の `export` 3 行をターミナルに貼り付けます。同じターミナルでデプロイ先リージョンを設定します。以下は東京リージョンの例です。
 
 ```bash
-aws cloudfront create-invalidation --distribution-id "$SITE_DISTRIBUTION_ID" --paths '/media/*'
+export AWS_REGION=ap-northeast-1
+export AWS_DEFAULT_REGION="$AWS_REGION"
+aws sts get-caller-identity
 ```
 
-`SITE_DISTRIBUTION_ID` には CDK の `SiteDistributionId` 出力を設定します。同期エラーは WordPress のログに `Media publication failed` として記録され、次のログイン済みリクエストや投稿・添付ファイルの変更で再試行します。同じ ECS タスク定義でコマンドを `php scripts/sync-media.php` に上書きして起動すると、手動で再同期できます。
+同じリージョンの AWS コンソールで CodeConnections の GitHub 接続を作成し、対象リポジトリへのアクセスを認可します。既存の接続も利用できます。`AVAILABLE` になった接続の ARN は、コンソールか次のコマンドで確認します。
 
-## Useful commands
+```bash
+aws codeconnections list-connections \
+  --query "Connections[?ProviderType=='GitHub' && ConnectionStatus=='AVAILABLE'].{Name:ConnectionName,ARN:ConnectionArn}" \
+  --output table
+```
 
-* `pnpm install --frozen-lockfile`  install the locked dependencies
-* `pnpm build`   type-check the project
-* `pnpm watch`   watch for changes and type-check
-* `pnpm test`    run the Vitest unit tests
-* `pnpm exec cdk deploy InfraStack`  deploy the infrastructure and its WAF dependency with the [required stack parameters](lib/infra-stack.ts)
-* `pnpm exec cdk diff`    compare deployed stack with current state
-* `pnpm exec cdk synth`   emit the synthesized CloudFormation template
+[`cdk.json`](cdk.json) の `context.env` に実際の値を設定します。
+
+| 項目 | 設定値 |
+| --- | --- |
+| `sourceConnectionArn` | GitHub 接続の ARN。例 `arn:aws:codeconnections:ap-northeast-1:123456789012:connection/44444444-4444-4444-4444-444444444444` |
+| `sourceRepository` | GitHub リポジトリの `owner/repository`。大文字・小文字も合わせます。 |
+| `sourceBranch` | ビルド対象のブランチ。初期値は `main` です。 |
+| `adminAllowedCidrs` | 管理画面を開く送信元のグローバル IP を CIDR 形式で指定します。単一 IPv4 の例は `["203.0.113.10/32"]` です。空配列では管理画面へのアクセスがすべて 403 になります。 |
+
+### 2. CDK でデプロイする
+
+
+```bash
+cd infra
+pnpm install --frozen-lockfile
+```
+
+対象アカウントとリージョンで初めて CDK を使う場合は bootstrap します。管理用 WAF は `us-east-1` に作成されます。デプロイ先も `us-east-1` なら bootstrap は一度で済みます。
+
+```bash
+AWS_ACCOUNT_ID="$(aws sts get-caller-identity --query Account --output text)"
+pnpm cdk bootstrap "aws://$AWS_ACCOUNT_ID/us-east-1"
+pnpm cdk bootstrap "aws://$AWS_ACCOUNT_ID/$AWS_REGION"
+```
+
+`InfraStack` は WordPress、CloudFront、CodePipeline、CodeBuild を作成します。CloudFront のプレフィックスリスト ID は CDK がデプロイ先リージョンで取得します。差分を確認してからデプロイします。
+
+```bash
+pnpm cdk diff
+pnpm cdk deploy --all
+```
+
+### 3. WordPress を初期設定する
+
+デプロイ出力の `CmsDistributionDomainName` を確認します。許可 CIDR 内から `https://<CmsDistributionDomainName>/wp/wp-admin/install.php` を開いて初期設定を完了します。
+
+### 4. Astro をビルドして公開する
+
+WordPress の初期設定後、CodePipeline コンソールでデプロイ出力の `SitePipelineName` に対応するパイプラインを開き、「変更をリリースする」で実行。
