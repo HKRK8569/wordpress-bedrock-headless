@@ -9,7 +9,6 @@ export const originHeaderName = 'X-Cms-Origin-Verify';
 
 interface AlbProps {
   readonly vpc: ec2.IVpc;
-  readonly certificateArn: string;
   readonly cloudFrontPrefixListId: string;
   readonly originHeaderSecret: ISecret;
   readonly wordpressService: FargateService;
@@ -18,20 +17,20 @@ interface AlbProps {
 export function createAlb(scope: Construct, props: AlbProps) {
   const loadBalancer = new elbv2.ApplicationLoadBalancer(scope, 'Alb', {
     vpc: props.vpc,
-    vpcSubnets: { subnetGroupName: 'Public' },
-    internetFacing: true,
+    vpcSubnets: { subnetGroupName: 'App' },
+    internetFacing: false,
   });
+  // CloudFront VPC origins require an internet gateway attached to the VPC.
+  loadBalancer.node.addDependency(props.vpc.selectSubnets({ subnetGroupName: 'Public' }).internetConnectivityEstablished);
   loadBalancer.connections.allowFrom(
     ec2.Peer.prefixList(props.cloudFrontPrefixListId),
-    ec2.Port.tcp(443),
-    'CloudFront origin-facing HTTPS',
+    ec2.Port.HTTP,
+    'CloudFront VPC origin HTTP',
   );
 
-  const listener = loadBalancer.addListener('Https', {
-    port: 443,
-    protocol: elbv2.ApplicationProtocol.HTTPS,
-    certificates: [elbv2.ListenerCertificate.fromArn(props.certificateArn)],
-    sslPolicy: elbv2.SslPolicy.RECOMMENDED_TLS,
+  const listener = loadBalancer.addListener('Http', {
+    port: 80,
+    protocol: elbv2.ApplicationProtocol.HTTP,
     open: false,
     defaultAction: elbv2.ListenerAction.fixedResponse(403),
   });
@@ -48,5 +47,5 @@ export function createAlb(scope: Construct, props: AlbProps) {
     healthCheck: { path: '/healthz.php', healthyHttpCodes: '200' },
   });
 
-  return loadBalancer;
+  return { loadBalancer, listener };
 }

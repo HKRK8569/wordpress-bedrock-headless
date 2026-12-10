@@ -31,6 +31,8 @@ test('WordPress は Aurora の起動を待ち、ALB はデータベースの準�
 });
 
 test('WordPress はアップロードを非公開で保存し、公開用バケットでは配信用のコピーだけを管理できる', () => {
+  const siteDomain = template.toJSON().Outputs.SiteDistributionDomainName.Value;
+  const cmsDomain = template.toJSON().Outputs.CmsDistributionDomainName.Value;
   const [task] = Object.values(template.findResources('AWS::ECS::TaskDefinition'));
   const [taskRole] = task.Properties.TaskRoleArn['Fn::GetAtt'];
   template.hasResourceProperties('AWS::ECS::TaskDefinition', {
@@ -39,8 +41,10 @@ test('WordPress はアップロードを非公開で保存し、公開用バケ�
       Environment: Match.arrayWith([
         { Name: 'WP_MEDIA_BUCKET', Value: { Ref: Match.stringLikeRegexp('^StorageMediaBucket') } },
         { Name: 'WP_PUBLIC_MEDIA_BUCKET', Value: { Ref: Match.stringLikeRegexp('^StoragePublicMediaBucket') } },
-        { Name: 'WP_MEDIA_URL', Value: { 'Fn::Join': ['', ['https://', { Ref: 'SiteDomainName' }, '/media']] } },
         { Name: 'WP_MEDIA_REGION', Value: { Ref: 'AWS::Region' } },
+        { Name: 'WP_HOME', Value: { 'Fn::Join': ['', ['https://', cmsDomain]] } },
+        { Name: 'WP_SITEURL', Value: { 'Fn::Join': ['', ['https://', cmsDomain, '/wp']] } },
+        { Name: 'WP_MEDIA_URL', Value: { 'Fn::Join': ['', ['https://', siteDomain, '/media']] } },
       ]),
     })]),
   });
@@ -76,6 +80,7 @@ test('WordPress はアップロードを非公開で保存し、公開用バケ�
 });
 
 test('WordPress への外部アクセスには CloudFront のプレフィックスリストとオリジン認証ヘッダーが必要', () => {
+  template.hasResourceProperties('AWS::ElasticLoadBalancingV2::LoadBalancer', { Scheme: 'internal' });
   const albSecurityGroup = template.getResourceId('AWS::EC2::SecurityGroup', {
     Properties: { GroupDescription: Match.stringLikeRegexp('^Automatically created Security Group for ELB') },
   });
@@ -88,15 +93,15 @@ test('WordPress への外部アクセスには CloudFront のプレフィック�
   }));
   expect(ingress).toHaveLength(1);
   expect(ingress[0].Properties).toMatchObject({
-    FromPort: 443,
-    ToPort: 443,
+    FromPort: 80,
+    ToPort: 80,
     SourcePrefixListId: { Ref: 'CloudFrontPrefixListId' },
   });
 
   template.resourceCountIs('AWS::ElasticLoadBalancingV2::Listener', 1);
   template.hasResourceProperties('AWS::ElasticLoadBalancingV2::Listener', {
-    Port: 443,
-    Protocol: 'HTTPS',
+    Port: 80,
+    Protocol: 'HTTP',
     DefaultActions: [{ Type: 'fixed-response', FixedResponseConfig: { StatusCode: '403' } }],
   });
   template.resourceCountIs('AWS::ElasticLoadBalancingV2::ListenerRule', 1);

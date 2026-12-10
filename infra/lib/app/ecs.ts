@@ -21,10 +21,8 @@ interface WordPressProps {
   readonly databaseName: string;
   readonly databaseCredentials: ISecret;
   readonly authSecret: ISecret;
-  readonly cmsDomainName: string;
   readonly uploadsBucket: IBucket;
   readonly publicMediaBucket: IBucket;
-  readonly mediaUrl: string;
 }
 
 export function createWordPress(scope: Construct, props: WordPressProps) {
@@ -52,7 +50,6 @@ export function createWordPress(scope: Construct, props: WordPressProps) {
     actions: ['s3:PutObject', 's3:DeleteObject'],
     resources: [props.publicMediaBucket.arnForObjects('media/uploads/*')],
   }));
-  const cmsUrl = `https://${props.cmsDomainName}`;
   const container = task.addContainer('WordPress', {
     image: ecs.ContainerImage.fromAsset(resolve(__dirname, '../../../apps/wordpress'), {
       platform: Platform.LINUX_AMD64,
@@ -63,11 +60,8 @@ export function createWordPress(scope: Construct, props: WordPressProps) {
     portMappings: [{ containerPort: wordpressPort }],
     environment: {
       WP_ENV: 'production',
-      WP_HOME: cmsUrl,
-      WP_SITEURL: `${cmsUrl}/wp`,
       WP_MEDIA_BUCKET: props.uploadsBucket.bucketName,
       WP_PUBLIC_MEDIA_BUCKET: props.publicMediaBucket.bucketName,
-      WP_MEDIA_URL: props.mediaUrl,
       WP_MEDIA_REGION: Stack.of(scope).region,
       DB_HOST: props.database.clusterEndpoint.socketAddress,
       DB_NAME: props.databaseName,

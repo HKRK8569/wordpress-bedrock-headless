@@ -62,7 +62,7 @@ test('CodeBuild はポート 80 で WordPress から記事を取得し、公開�
   });
 
   const siteDistributionId = template.getResourceId('AWS::CloudFront::Distribution', {
-    Properties: { DistributionConfig: { Aliases: [{ Ref: 'SiteDomainName' }] } },
+    Properties: { DistributionConfig: { CacheBehaviors: Match.arrayWith([Match.objectLike({ PathPattern: '/media/*' })]) } },
   });
   expect(build.Properties.Environment.EnvironmentVariables).toEqual(expect.arrayContaining([
     expect.objectContaining({ Name: 'WORDPRESS_URL', Value: 'http://wordpress.app.internal/' }),

@@ -1,7 +1,7 @@
 import type { IPipeline } from 'aws-cdk-lib/aws-codepipeline';
 import { Port, type IConnectable, type IVpc } from 'aws-cdk-lib/aws-ec2';
 import type { ContainerDefinition, FargateService } from 'aws-cdk-lib/aws-ecs';
-import type { ApplicationLoadBalancer } from 'aws-cdk-lib/aws-elasticloadbalancingv2';
+import type { ApplicationListener, ApplicationLoadBalancer } from 'aws-cdk-lib/aws-elasticloadbalancingv2';
 import { PolicyStatement } from 'aws-cdk-lib/aws-iam';
 import type { IBucket } from 'aws-cdk-lib/aws-s3';
 import type { ISecret } from 'aws-cdk-lib/aws-secretsmanager';
@@ -14,16 +14,14 @@ import { createAppSecrets } from './secrets';
 interface AppProps {
   readonly vpc: IVpc;
   readonly databaseName: string;
-  readonly cmsDomainName: string;
   readonly uploadsBucket: IBucket;
   readonly publicMediaBucket: IBucket;
-  readonly mediaUrl: string;
-  readonly albCertificateArn: string;
   readonly cloudFrontPrefixListId: string;
 }
 
 export class App extends Construct {
   public readonly loadBalancer: ApplicationLoadBalancer;
+  public readonly listener: ApplicationListener;
   public readonly originHeaderSecret: ISecret;
   public readonly wordpressService: FargateService;
   public readonly wordpressInternalUrl: string;
@@ -44,23 +42,28 @@ export class App extends Construct {
       databaseName: props.databaseName,
       databaseCredentials: secrets.databaseCredentials,
       authSecret: secrets.wordpressAuth,
-      cmsDomainName: props.cmsDomainName,
       uploadsBucket: props.uploadsBucket,
       publicMediaBucket: props.publicMediaBucket,
-      mediaUrl: props.mediaUrl,
     });
 
     this.originHeaderSecret = secrets.originHeader;
     this.wordpressContainer = wordpress.container;
     this.wordpressService = wordpress.service;
     this.wordpressInternalUrl = wordpress.internalUrl;
-    this.loadBalancer = createAlb(this, {
+    const { loadBalancer, listener } = createAlb(this, {
       vpc: props.vpc,
-      certificateArn: props.albCertificateArn,
       cloudFrontPrefixListId: props.cloudFrontPrefixListId,
       originHeaderSecret: this.originHeaderSecret,
       wordpressService: this.wordpressService,
     });
+    this.loadBalancer = loadBalancer;
+    this.listener = listener;
+  }
+
+  public configurePublicUrls(cmsDomainName: string, siteDomainName: string): void {
+    this.wordpressContainer.addEnvironment('WP_HOME', `https://${cmsDomainName}`);
+    this.wordpressContainer.addEnvironment('WP_SITEURL', `https://${cmsDomainName}/wp`);
+    this.wordpressContainer.addEnvironment('WP_MEDIA_URL', `https://${siteDomainName}/media`);
   }
 
   public connectSitePipeline(pipeline: IPipeline, build: IConnectable): void {

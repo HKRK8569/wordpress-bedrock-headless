@@ -1,24 +1,19 @@
-import { Certificate } from 'aws-cdk-lib/aws-certificatemanager';
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront';
 import * as origins from 'aws-cdk-lib/aws-cloudfront-origins';
-import type { IApplicationLoadBalancer } from 'aws-cdk-lib/aws-elasticloadbalancingv2';
+import type { IApplicationListener, IApplicationLoadBalancer } from 'aws-cdk-lib/aws-elasticloadbalancingv2';
 import type { IBucket } from 'aws-cdk-lib/aws-s3';
 import type { ISecret } from 'aws-cdk-lib/aws-secretsmanager';
 import type { Construct } from 'constructs';
 import { originHeaderName } from '../app/alb';
 
-interface DistributionDomain {
-  readonly domainName: string;
-  readonly certificateArn: string;
-}
-
-interface SiteDistributionProps extends DistributionDomain {
+interface SiteDistributionProps {
   readonly siteBucket: IBucket;
   readonly mediaBucket: IBucket;
 }
 
-interface CmsDistributionProps extends DistributionDomain {
+interface CmsDistributionProps {
   readonly loadBalancer: IApplicationLoadBalancer;
+  readonly listener: IApplicationListener;
   readonly originHeaderSecret: ISecret;
   readonly webAclArn: string;
 }
@@ -48,9 +43,6 @@ function handler(event) {
   });
 
   return new cloudfront.Distribution(scope, 'SiteDistribution', {
-    domainNames: [props.domainName],
-    certificate: Certificate.fromCertificateArn(scope, 'SiteCertificate', props.certificateArn),
-    minimumProtocolVersion: cloudfront.SecurityPolicyProtocol.TLS_V1_2_2021,
     defaultBehavior: {
       origin: origins.S3BucketOrigin.withOriginAccessControl(props.siteBucket),
       viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
@@ -68,22 +60,24 @@ function handler(event) {
 }
 
 export function createCmsDistribution(scope: Construct, props: CmsDistributionProps) {
+  const vpcOrigin = new cloudfront.VpcOrigin(scope, 'CmsVpcOrigin', {
+    endpoint: cloudfront.VpcOriginEndpoint.applicationLoadBalancer(props.loadBalancer),
+    httpPort: 80,
+    protocolPolicy: cloudfront.OriginProtocolPolicy.HTTP_ONLY,
+  });
+  vpcOrigin.node.addDependency(props.listener);
+
   return new cloudfront.Distribution(scope, 'CmsDistribution', {
-    domainNames: [props.domainName],
-    certificate: Certificate.fromCertificateArn(scope, 'CmsCertificate', props.certificateArn),
-    minimumProtocolVersion: cloudfront.SecurityPolicyProtocol.TLS_V1_2_2021,
     webAclId: props.webAclArn,
     defaultBehavior: {
-      origin: new origins.LoadBalancerV2Origin(props.loadBalancer, {
-        protocolPolicy: cloudfront.OriginProtocolPolicy.HTTPS_ONLY,
-        originSslProtocols: [cloudfront.OriginSslPolicy.TLS_V1_2],
+      origin: origins.VpcOrigin.withVpcOrigin(vpcOrigin, {
         customHeaders: { [originHeaderName]: props.originHeaderSecret.secretValue.unsafeUnwrap() },
       }),
       viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
       allowedMethods: cloudfront.AllowedMethods.ALLOW_ALL,
       cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
-      // WordPress uses the viewer's Host for canonical URLs and needs cookies and query strings.
-      originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER,
+      // Forward the viewer protocol so WordPress can detect HTTPS over the private HTTP hop.
+      originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_AND_CLOUDFRONT_2022,
     },
   });
 }

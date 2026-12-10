@@ -13,9 +13,11 @@ const template = Template.fromStack(stack);
 
 test('公開用 CloudFront は Astro のページとメディアをそれぞれの非公開 S3 オリジンに振り分ける', () => {
   const siteId = template.getResourceId('AWS::CloudFront::Distribution', {
-    Properties: { DistributionConfig: { Aliases: [{ Ref: 'SiteDomainName' }] } },
+    Properties: { DistributionConfig: { CacheBehaviors: Match.arrayWith([Match.objectLike({ PathPattern: '/media/*' })]) } },
   });
   const config = template.toJSON().Resources[siteId].Properties.DistributionConfig;
+  expect(config.Aliases).toBeUndefined();
+  expect(config.ViewerCertificate).toBeUndefined();
   const [siteOrigin, mediaOrigin] = config.Origins;
   expect(config.DefaultCacheBehavior.TargetOriginId).toBe(siteOrigin.Id);
   expect(config.DefaultCacheBehavior.FunctionAssociations).toHaveLength(1);
@@ -67,22 +69,37 @@ test('公開サイトのビューアリクエスト関数はディレクトリ�
 });
 
 test('CMS 用 CloudFront は WAF と ALB のオリジン認証ヘッダーを使い、キャッシュを無効にする', () => {
+  const listenerId = template.getResourceId('AWS::ElasticLoadBalancingV2::Listener');
+  const albId = template.getResourceId('AWS::ElasticLoadBalancingV2::LoadBalancer');
+  const vpcOriginId = template.getResourceId('AWS::CloudFront::VpcOrigin');
+  template.hasResource('AWS::CloudFront::VpcOrigin', {
+    DependsOn: Match.arrayWith([listenerId]),
+    Properties: {
+      VpcOriginEndpointConfig: {
+        Arn: { Ref: albId },
+        HTTPPort: 80,
+        OriginProtocolPolicy: 'http-only',
+      },
+    },
+  });
   const [listenerRule] = Object.values(template.findResources('AWS::ElasticLoadBalancingV2::ListenerRule'));
   const [headerValue] = listenerRule.Properties.Conditions[0].HttpHeaderConfig.Values;
   template.hasResourceProperties('AWS::CloudFront::Distribution', {
     DistributionConfig: {
-      Aliases: [{ Ref: 'CmsDomainName' }],
+      Aliases: Match.absent(),
+      ViewerCertificate: Match.absent(),
       WebACLId: {
         'Fn::GetStackOutput': { StackName: 'EdgeWafStack', OutputName: 'WebAclArn', Region: 'us-east-1' },
       },
       Origins: [Match.objectLike({
-        CustomOriginConfig: { OriginProtocolPolicy: 'https-only' },
+        VpcOriginConfig: { VpcOriginId: { 'Fn::GetAtt': [vpcOriginId, 'Id'] } },
         OriginCustomHeaders: [{ HeaderName: 'X-Cms-Origin-Verify', HeaderValue: headerValue }],
       })],
       DefaultCacheBehavior: {
         AllowedMethods: Match.arrayWith(['POST']),
         CachePolicyId: CachePolicy.CACHING_DISABLED.cachePolicyId,
-        OriginRequestPolicyId: OriginRequestPolicy.ALL_VIEWER.originRequestPolicyId,
+        OriginRequestPolicyId: OriginRequestPolicy.ALL_VIEWER_AND_CLOUDFRONT_2022.originRequestPolicyId,
+        ViewerProtocolPolicy: 'redirect-to-https',
       },
     },
   });

@@ -22,27 +22,6 @@ export class InfraStack extends cdk.Stack {
     const network = new Network(this, 'Network');
     const storage = new Storage(this, 'Storage');
 
-    const domainPattern = '[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+';
-    const cloudFrontCertificatePattern = 'arn:[a-z0-9-]+:acm:us-east-1:[0-9]{12}:certificate/[0-9a-fA-F-]+';
-    const siteDomainName = new cdk.CfnParameter(this, 'SiteDomainName', {
-      description: 'Public Astro site domain name, without the scheme or path',
-      allowedPattern: domainPattern,
-    });
-    const siteCertificateArn = new cdk.CfnParameter(this, 'SiteCertificateArn', {
-      description: 'ARN of the us-east-1 ACM certificate for the public site',
-      allowedPattern: cloudFrontCertificatePattern,
-    });
-    const cmsDomainName = new cdk.CfnParameter(this, 'CmsDomainName', {
-      description: 'WordPress domain name, without the scheme or path',
-      allowedPattern: domainPattern,
-    });
-    const cmsCertificateArn = new cdk.CfnParameter(this, 'CmsCertificateArn', {
-      description: 'ARN of the us-east-1 ACM certificate for the WordPress CloudFront distribution',
-      allowedPattern: cloudFrontCertificatePattern,
-    });
-    const albCertificateArn = new cdk.CfnParameter(this, 'AlbCertificateArn', {
-      description: 'ARN of the ACM certificate covering CmsDomainName in the InfraStack region',
-    });
     const cloudFrontPrefixListId = new cdk.CfnParameter(this, 'CloudFrontPrefixListId', {
       description: 'ID of com.amazonaws.global.cloudfront.origin-facing in the stack region',
       allowedPattern: 'pl-[0-9a-f]+',
@@ -64,25 +43,21 @@ export class InfraStack extends cdk.Stack {
     const app = new App(this, 'App', {
       vpc: network.vpc,
       databaseName,
-      cmsDomainName: cmsDomainName.valueAsString,
       uploadsBucket: storage.uploadsBucket,
       publicMediaBucket: storage.publicMediaBucket,
-      mediaUrl: `https://${siteDomainName.valueAsString}/media`,
-      albCertificateArn: albCertificateArn.valueAsString,
       cloudFrontPrefixListId: cloudFrontPrefixListId.valueAsString,
     });
 
     const edge = new Edge(this, 'Edge', {
       siteBucket: storage.siteBucket,
       mediaBucket: storage.publicMediaBucket,
-      siteDomainName: siteDomainName.valueAsString,
-      siteCertificateArn: siteCertificateArn.valueAsString,
-      cmsDomainName: cmsDomainName.valueAsString,
-      cmsCertificateArn: cmsCertificateArn.valueAsString,
       cmsLoadBalancer: app.loadBalancer,
+      cmsListener: app.listener,
       cmsOriginHeaderSecret: app.originHeaderSecret,
       cmsWebAclArn: props.cmsWebAclArn,
     });
+
+    app.configurePublicUrls(edge.cmsDistribution.distributionDomainName, edge.siteDistribution.distributionDomainName);
 
     const pipeline = new Pipeline(this, 'Pipeline', {
       vpc: network.vpc,
