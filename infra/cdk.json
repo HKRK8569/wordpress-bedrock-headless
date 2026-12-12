@@ -21,6 +21,7 @@
       "dbName": "wordpressheadlessdemo",
       "sourceRepository": "",
       "sourceBranch": "main",
+      "sourceConnectionName": "wordpress-headless",
       "sourceConnectionArn": null,
       "sitePath": "/",
       "cmsPath": "/admin",

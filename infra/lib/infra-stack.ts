@@ -9,6 +9,7 @@ import { Storage } from './storage/storage';
 
 interface InfraStackProps extends cdk.StackProps {
   readonly cmsWebAclArn: string;
+  readonly sourceConnectionArn?: string;
 }
 
 export class InfraStack extends cdk.Stack {
@@ -36,7 +37,7 @@ export class InfraStack extends cdk.Stack {
     const cloudFrontPrefixList = PrefixList.fromLookup(this, 'CloudFrontOriginFacing', {
       prefixListName: 'com.amazonaws.global.cloudfront.origin-facing',
     });
-    const sourceConnectionArn = this.resolveSourceConnectionArn(env?.sourceConnectionArn);
+    const sourceConnectionArn = props.sourceConnectionArn ?? this.resolveSourceConnectionArn(env?.sourceConnectionArn);
     const app = new App(this, 'App', {
       vpc: network.vpc,
       databaseName,
