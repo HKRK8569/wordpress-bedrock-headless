@@ -27,31 +27,5 @@ RUN COMPOSER_ALLOW_SUPERUSER=1 composer install --no-dev --no-interaction --no-p
 
 COPY scripts/ ./scripts/
 
-RUN <<'SHELL'
-set -eu
-a2enmod rewrite
-cat > /etc/apache2/sites-available/000-default.conf <<'APACHE'
-<VirtualHost *:80>
-    DocumentRoot /var/www/html/web
-
-    <Directory /var/www/html/web>
-        Options -Indexes +FollowSymLinks
-        AllowOverride None
-        Require all granted
-
-        RewriteEngine On
-        RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
-        RewriteCond %{REQUEST_FILENAME} !-f
-        RewriteCond %{REQUEST_FILENAME} !-d
-        RewriteRule . /index.php [L]
-    </Directory>
-
-    <Directory /var/www/html/web/app/uploads>
-        <FilesMatch "\.php$">
-            Require all denied
-        </FilesMatch>
-    </Directory>
-</VirtualHost>
-APACHE
-apache2ctl configtest
-SHELL
+COPY apache/000-default.conf /etc/apache2/sites-available/000-default.conf
+RUN a2enmod rewrite && apache2ctl configtest
