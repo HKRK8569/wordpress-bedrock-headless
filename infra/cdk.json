@@ -19,10 +19,9 @@
   "context": {
     "env": {
       "dbName": "wordpressheadlessdemo",
-      "sourceRepository": "",
+      "sourceRepository": "HKRK8569/wordpress-bedrock-headless",
       "sourceBranch": "main",
       "sourceConnectionName": "wordpress-headless",
-      "sourceConnectionArn": null,
       "sitePath": "/",
       "cmsPath": "/admin",
       "adminAllowedCidrs": []
