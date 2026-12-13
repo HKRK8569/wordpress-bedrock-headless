@@ -49,3 +49,13 @@ composer install
 WP_TEST_DB_HOST=127.0.0.1:3306 WP_TEST_DB_NAME=wordpress \
   WP_TEST_DB_USER=wordpress WP_TEST_DB_PASSWORD=wordpress-local composer test
 ```
+
+## 参考画像
+
+<img width="950" height="734" alt="スクリーンショット 2026-12-13 192506" src="https://github.com/user-attachments/assets/8c781711-b1d9-4d9f-bf87-8206f9be69ae" />
+
+<img width="1276" height="597" alt="スクリーンショット 2026-12-13 191657" src="https://github.com/user-attachments/assets/60eafaf3-be23-4cc2-a4f9-7359270d3e49" />
+
+<img width="939" height="913" alt="スクリーンショット 2026-12-13 192510" src="https://github.com/user-attachments/assets/639b3e55-d513-4a17-9768-50cc7fd58eda" />
+
+
