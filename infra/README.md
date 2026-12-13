@@ -40,6 +40,10 @@ pnpm cdk bootstrap "aws://$AWS_ACCOUNT_ID/$AWS_REGION"
 pnpm cdk deploy GitHubConnectionStack
 ```
 
+デプロイ直後の接続は `PENDING` です。AWS マネジメントコンソールで GitHub への接続を承認します。
+
+[AWS デベロッパーツールの接続一覧](https://console.aws.amazon.com/codesuite/settings/connections)で接続設定を行ってください。
+
 ### 2. CDK でデプロイする
 
 管理用 WAF は `us-east-1` に作成されます。対象アカウントの `us-east-1` で初めて CDK を使う場合は、同じターミナルで bootstrap します。
@@ -62,3 +66,64 @@ pnpm cdk deploy InfraStack
 ### 4. Astro をビルドして公開する
 
 WordPress の初期設定後、CodePipeline コンソールでデプロイ出力の `SitePipelineName` に対応するパイプラインを開き、「変更をリリースする」で実行。
+
+## 完全削除手順
+
+### 1. スタックを削除する
+
+
+```bash
+pnpm cdk destroy --all
+```
+
+CloudFormation で各スタックの状態が `DELETE_COMPLETE` になったことを確認。
+
+### 2. 残ったデータを削除する
+
+
+バケット削除
+infrastack-がつくものが対象です
+
+```bash
+aws s3 ls | awk '$3 ~ /^infrastack-/ {print $3}' |
+while read -r bucket; do
+  aws s3 rb "s3://$bucket" --force
+done
+```
+
+
+スナップショット削除
+infrastack-がつくものが対象です
+
+```bash
+while read -r snapshot; do
+  [[ "$snapshot" == infrastack-* ]] || continue
+  aws rds delete-db-cluster-snapshot \
+    --region ap-northeast-1 \
+    --db-cluster-snapshot-identifier "$snapshot"
+done <<< "$snapshots
+```
+
+ロググループ削除
+infrastack-がつくものが対象です
+```bash
+while read -r group; do
+  [[ "$group" == *InfraStack-* ]] || continue
+  aws logs delete-log-group \
+    --region ap-northeast-1 \
+    --log-group-name "$group"
+done <<< "$log_groups"
+```
+codeBuildのロググループも削除
+```bash
+aws logs describe-log-groups \
+  --region ap-northeast-1 \
+  --log-group-name-prefix '/aws/codebuild/PipelineSiteBuild' \
+  --query 'logGroups[].[logGroupName]' \
+  --output text |
+while read -r group; do
+  aws logs delete-log-group \
+    --region ap-northeast-1 \
+    --log-group-name "$group"
+done
+```
