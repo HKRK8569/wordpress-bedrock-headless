@@ -2,6 +2,8 @@ import type { IProject } from 'aws-cdk-lib/aws-codebuild';
 import * as codepipeline from 'aws-cdk-lib/aws-codepipeline';
 import { CodeBuildAction, CodeStarConnectionsSourceAction } from 'aws-cdk-lib/aws-codepipeline-actions';
 import { PolicyStatement } from 'aws-cdk-lib/aws-iam';
+import type { Bucket } from 'aws-cdk-lib/aws-s3';
+import { Duration } from 'aws-cdk-lib/core';
 import type { Construct } from 'constructs';
 
 interface CodePipelineProps {
@@ -18,6 +20,10 @@ export function createCodePipeline(scope: Construct, props: CodePipelineProps): 
     crossAccountKeys: false,
     usePipelineRoleForActions: true,
   });
+  // Keep the existing logical ID by configuring the bucket created by Pipeline.
+  const artifactBucket = pipeline.artifactBucket as Bucket;
+  artifactBucket.addLifecycleRule({ expiration: Duration.days(7) });
+
   const source = new codepipeline.Artifact('Source');
   const [owner, repo] = props.repository.split('/');
 

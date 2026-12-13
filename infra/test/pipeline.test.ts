@@ -47,6 +47,17 @@ test('WordPress と Git の変更は同じ QUEUED モードのパイプライン
   });
 });
 
+test('CodePipeline の成果物だけが 7 日で期限切れになる', () => {
+  const bucketId = template.getResourceId('AWS::S3::Bucket', {
+    Properties: {
+      LifecycleConfiguration: { Rules: [{ Status: 'Enabled', ExpirationInDays: 7 }] },
+    },
+  });
+  template.hasResourceProperties('AWS::CodePipeline::Pipeline', {
+    ArtifactStore: { Type: 'S3', Location: { Ref: bucketId } },
+  });
+});
+
 test('CodeBuild はポート 80 で WordPress から記事を取得し、公開サイトのオリジンに配信する', () => {
   const [build] = Object.values(template.findResources('AWS::CodeBuild::Project'));
   const [wordpress] = Object.values(template.findResources('AWS::ECS::Service'));
